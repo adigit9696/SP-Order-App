@@ -160,7 +160,7 @@ export const Sidebar: React.FC = () => {
       {mobileNavOpen && (
         <div className="no-print fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
+            className="fixed inset-0 bg-slate-900/50"
             onClick={() => setMobileNavOpen(false)}
           />
           <aside className="relative z-10 h-full w-64 border-r border-[#E2E8F0] bg-white shadow-2xl">

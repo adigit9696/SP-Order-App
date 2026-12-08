@@ -1,27 +1,35 @@
-import * as pdfjsLib from 'pdfjs-dist';
-import pdfWorkerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import type {
   BillMatchCandidate,
   BillRedDotItem,
   OrderItem,
 } from '../types/pharmacy';
 
-let workerConfigured = false;
-function ensurePdfWorker(): void {
-  if (workerConfigured) return;
-  if (pdfjsLib.GlobalWorkerOptions) {
-    pdfjsLib.GlobalWorkerOptions.workerSrc = pdfWorkerUrl;
+type PdfJsModule = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
+
+let pdfjsPromise: Promise<PdfJsModule> | null = null;
+
+async function loadPdfJs(): Promise<PdfJsModule> {
+  if (!pdfjsPromise) {
+    pdfjsPromise = Promise.all([
+      import('pdfjs-dist/legacy/build/pdf.mjs'),
+      import('pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'),
+    ]).then(([pdfjsLib, workerMod]) => {
+      if (pdfjsLib.GlobalWorkerOptions) {
+        pdfjsLib.GlobalWorkerOptions.workerSrc = workerMod.default;
+      }
+      return pdfjsLib;
+    });
   }
-  workerConfigured = true;
+  return pdfjsPromise;
 }
 
 /**
  * Extracts readable text lines grouped by Y-coordinate across all PDF pages.
- * Offline and dependency-free beyond pdfjs-dist so any digital supplier bill
- * works without AI or network access.
+ * Lazy-loads the legacy PDF.js build on demand so initial app startup remains fast
+ * and compatible with older Windows 7 browsers.
  */
 export async function extractPdfLines(uint8arr: Uint8Array): Promise<string[]> {
-  ensurePdfWorker();
+  const pdfjsLib = await loadPdfJs();
   const pdf = await pdfjsLib.getDocument({ data: uint8arr }).promise;
   const pagePromises: Promise<string[]>[] = [];
 

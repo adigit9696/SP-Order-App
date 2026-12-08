@@ -149,7 +149,7 @@ export const CarryForwardModal: React.FC = () => {
   return (
     <>
       <div
-        className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+        className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
         onClick={(e) => {
           if (e.target === e.currentTarget) closeCarryForwardModal();
         }}
@@ -390,7 +390,7 @@ export const CarryForwardModal: React.FC = () => {
       {/* Archive / Reset Frequency Data Submodal */}
       {freqArchiveOpen && (
         <div
-          className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+          className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 p-4"
           onClick={(e) => {
             if (e.target === e.currentTarget) setFreqArchiveOpen(false);
           }}
@@ -469,7 +469,7 @@ export const CarryForwardModal: React.FC = () => {
 
       {/* Post-Export Reset Confirmation */}
       {freqConfirmText && (
-        <div className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+        <div className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 p-4">
           <div className="animate-modal-in w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-elevated">
             <h3 className="text-base font-bold text-[#0F172A]">
               File Download Ho Gayi?

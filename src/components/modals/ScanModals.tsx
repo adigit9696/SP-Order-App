@@ -33,7 +33,7 @@ export const AISettingsModal: React.FC = () => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeAISettingsModal();
       }}
@@ -139,7 +139,7 @@ export const AILoadingModal: React.FC = () => {
   const { aiLoading } = useApp();
   if (!aiLoading) return null;
   return (
-    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm">
+    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
       <div className="animate-modal-in w-72 rounded-2xl border border-[#E2E8F0] bg-white px-6 py-8 text-center shadow-elevated">
         <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0F766E]" />
         <div className="mt-4 text-sm font-bold text-[#0F172A]">
@@ -167,7 +167,7 @@ export const AIReviewModal: React.FC = () => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeAIReviewModal();
       }}
@@ -282,7 +282,7 @@ export const AIDuplicateModal: React.FC = () => {
   if (!aiDuplicatePrompt) return null;
 
   return (
-    <div className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm">
+    <div className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 p-4">
       <div className="animate-modal-in w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-elevated">
         <h3 className="text-base font-bold text-[#0F172A]">
           Ye Photo Pehle Bhi Scan Ho Chuki Hai
@@ -316,7 +316,7 @@ export const BillLoadingModal: React.FC = () => {
   const { billLoading } = useApp();
   if (!billLoading) return null;
   return (
-    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm">
+    <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
       <div className="animate-modal-in w-72 rounded-2xl border border-[#E2E8F0] bg-white px-6 py-8 text-center shadow-elevated">
         <Loader2 className="mx-auto h-9 w-9 animate-spin text-[#0F766E]" />
         <div className="mt-4 text-sm font-bold text-[#0F172A]">
@@ -344,7 +344,7 @@ export const BillReviewModal: React.FC = () => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeBillReviewModal();
       }}

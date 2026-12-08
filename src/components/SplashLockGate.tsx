@@ -9,7 +9,7 @@ import {
 } from '../utils/storage';
 
 export const SplashLockGate: React.FC = () => {
-  const { splashVisible, isUnlocked, unlockApp } = useApp();
+  const { splashVisible, skipSplash, isUnlocked, unlockApp } = useApp();
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -21,7 +21,7 @@ export const SplashLockGate: React.FC = () => {
     if (!splashVisible && !isUnlocked) {
       const t = window.setTimeout(() => {
         inputRef.current?.focus();
-      }, 180);
+      }, 120);
       return () => window.clearTimeout(t);
     }
   }, [splashVisible, isUnlocked]);
@@ -44,7 +44,7 @@ export const SplashLockGate: React.FC = () => {
         window.setTimeout(() => {
           setExiting(false);
           unlockApp();
-        }, 280);
+        }, 180);
       } else {
         setErrorMsg('Incorrect password. Please try again.');
         setPassword('');
@@ -53,66 +53,60 @@ export const SplashLockGate: React.FC = () => {
         inputRef.current?.focus();
       }
     } catch {
-      setErrorMsg('Secure hashing unavailable in this browser context.');
+      setErrorMsg('Unable to verify password in this browser.');
     }
   };
 
   if (!splashVisible && isUnlocked) return null;
 
-  return (
-    <div className="fixed inset-0 z-[9999] flex flex-col items-center justify-center overflow-hidden bg-[#042F2E] text-white">
-      {/* Deep teal gradient & subtle dot matrix */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#042F2E] via-[#074440] to-[#0F766E] opacity-95" />
+  if (splashVisible) {
+    return (
       <div
-        className="pointer-events-none absolute inset-0 opacity-15"
-        style={{
-          backgroundImage: 'radial-gradient(#80d5cb 1px, transparent 1px)',
-          backgroundSize: '18px 18px',
-        }}
-      />
-
-      {splashVisible ? (
-        <div className="relative z-10 mx-auto flex max-w-md flex-col items-center px-6 text-center">
-          <div className="relative mb-8 flex h-44 w-44 items-center justify-center">
-            <div className="animate-float-glow pointer-events-none absolute h-28 w-28 rounded-full bg-[#9cf2e8]/20 blur-2xl" />
-            <div className="animate-pulse-ring pointer-events-none absolute inset-4 rounded-full border border-[#80d5cb]/40" />
-            <div className="animate-pulse-ring-delayed pointer-events-none absolute inset-0 rounded-full border border-[#80d5cb]/25" />
-            <div className="pointer-events-none absolute -inset-4 rounded-full border border-[#80d5cb]/10" />
-            <div className="relative flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-[#80d5cb]/75 bg-white p-1.5 shadow-2xl">
-              <img
-                src={storeLogoUrl}
-                alt="Sarita Pharmacy logo"
-                className="h-full w-full rounded-full object-contain"
-              />
-            </div>
+        onClick={skipSplash}
+        className="flex min-h-screen cursor-pointer flex-col items-center justify-center bg-[#0F766E] px-6 text-center text-white"
+      >
+        <div className="mx-auto flex max-w-md flex-col items-center">
+          <div className="mb-6 flex h-28 w-28 items-center justify-center rounded-full border-2 border-[#CCFBF1] bg-white p-1.5 shadow-lg">
+            <img
+              src={storeLogoUrl}
+              alt="Sarita Pharmacy logo"
+              className="h-full w-full rounded-full object-contain"
+            />
           </div>
 
-          <span className="mb-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#80d5cb]">
+          <span className="mb-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-[#CCFBF1]">
             Order Management
           </span>
-          <h1 className="mb-5 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+          <h1 className="mb-4 text-3xl font-bold tracking-tight text-white sm:text-4xl">
             Sarita Pharmacy
           </h1>
-          <div className="relative mb-6 h-[3px] w-44 overflow-hidden rounded-full bg-white/15">
-            <div className="animate-progress-fill absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#80d5cb] to-white" />
+          <div className="relative mb-5 h-[3px] w-44 overflow-hidden rounded-full bg-white/25">
+            <div className="animate-progress-fill absolute inset-y-0 left-0 rounded-full bg-white" />
           </div>
-          <p className="font-mono text-xs text-[#9cf2e8]/80">
+          <p className="font-mono text-xs text-[#CCFBF1]">
             Prayagraj, Uttar Pradesh · Est. 2024
           </p>
         </div>
-      ) : (
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] px-4 py-8 text-[#0F172A]">
+      <div
+        className={`w-full max-w-md transition-all duration-200 ${
+          exiting ? '-translate-y-2 opacity-0' : 'translate-y-0 opacity-100'
+        }`}
+      >
         <div
-          className={`relative z-10 w-full max-w-md px-4 transition-all duration-300 ${
-            exiting ? '-translate-y-4 opacity-0' : 'translate-y-0 opacity-100'
-          }`}
+          className={`w-full overflow-hidden rounded-2xl border bg-white text-[#0F172A] shadow-elevated transition-colors ${
+            errorMsg
+              ? 'border-[#E11D48] ring-4 ring-[#E11D48]/15'
+              : 'border-[#E2E8F0]'
+          } ${shaking ? 'animate-shake' : ''}`}
         >
-          <div
-            className={`w-full rounded-2xl border bg-white p-8 text-[#0F172A] shadow-2xl transition-colors ${
-              errorMsg
-                ? 'border-[#E11D48] ring-4 ring-[#E11D48]/15'
-                : 'border-slate-200/80'
-            } ${shaking ? 'animate-shake' : ''}`}
-          >
+          <div className="h-1.5 w-full bg-[#0F766E]" />
+          <div className="p-7 sm:p-8">
             <div className="mb-6 flex items-center gap-3.5">
               {errorMsg ? (
                 <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#FECDD3] bg-[#FFF1F2] text-[#E11D48]">
@@ -176,8 +170,9 @@ export const SplashLockGate: React.FC = () => {
                     )}
                   </button>
                 </div>
+
                 {errorMsg && (
-                  <p className="mt-1.5 text-xs font-medium text-[#B91C1C]">
+                  <p className="mt-2 text-xs font-medium text-[#E11D48]">
                     {errorMsg}
                   </p>
                 )}
@@ -185,20 +180,15 @@ export const SplashLockGate: React.FC = () => {
 
               <button
                 type="submit"
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F766E] py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0D9488] active:scale-[0.99]"
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-[#0F766E] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#0D9488] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:ring-offset-2 active:scale-[0.99]"
               >
-                <span>Unlock Workspace</span>
+                <span>Unlock System</span>
                 <ArrowRight className="h-4 w-4" />
               </button>
             </form>
-
-            <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4 font-mono text-[11px] text-slate-400">
-              <span>Madhokunj Katra, Prayagraj</span>
-              <span>8h Session</span>
-            </div>
           </div>
         </div>
-      )}
+      </div>
     </div>
   );
 };

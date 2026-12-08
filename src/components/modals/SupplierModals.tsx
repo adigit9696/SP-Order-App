@@ -39,7 +39,7 @@ export const AssignSupplierModal: React.FC = () => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeAssignSupplierModal();
       }}
@@ -172,7 +172,7 @@ export const RowSupplierModal: React.FC = () => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) {
           setSearch('');
@@ -343,7 +343,7 @@ export const ImportPurchaseHistoryModal: React.FC = () => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeImportPurchaseHistoryModal();
       }}
@@ -501,7 +501,7 @@ export const PdfSupplierSortModal: React.FC = () => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) closePdfSupplierSortModal();
       }}
@@ -630,7 +630,7 @@ export const SendSupplierModal: React.FC = () => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeSendModal();
       }}
@@ -775,7 +775,7 @@ export const SendScopeModal: React.FC = () => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/55 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) cancelSendScope();
       }}

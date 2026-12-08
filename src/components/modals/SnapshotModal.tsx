@@ -60,7 +60,7 @@ export const SnapshotModal: React.FC = () => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-sm"
+      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) closeSnapshotModal();
       }}

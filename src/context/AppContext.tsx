@@ -59,7 +59,7 @@ import {
   parseQty,
   sortOrderItems,
 } from '../utils/margParsers';
-import { type NetRole, NetworkSyncClient } from '../utils/networkSync';
+import type { NetRole, NetworkSyncClient } from '../utils/networkSync';
 import {
   appendActivityLog,
   applyBackupData,
@@ -102,7 +102,6 @@ import {
   setStaffNameStorage,
   STORAGE_KEYS,
 } from '../utils/storage';
-import * as XLSX from 'xlsx';
 
 interface LiveCache {
   data: StockRecord[];
@@ -149,6 +148,7 @@ interface OfflinePhotoEntry {
 interface AppContextValue {
   // Auth & Splash
   splashVisible: boolean;
+  skipSplash: () => void;
   isUnlocked: boolean;
   unlockApp: () => void;
   lockApp: () => void;
@@ -400,8 +400,12 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   useEffect(() => {
     const t = window.setTimeout(() => {
       setSplashVisible(false);
-    }, 2200);
+    }, 900);
     return () => window.clearTimeout(t);
+  }, []);
+
+  const skipSplash = useCallback(() => {
+    setSplashVisible(false);
   }, []);
 
   const unlockApp = useCallback(() => {
@@ -604,26 +608,54 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     setPendingVersion((v) => v + 1);
   }, []);
 
-  // Seed supplier database & repair any duplicate IDs once on startup
+  // Seed supplier database & repair duplicates lazily after unlock without blocking splash/first paint
   useEffect(() => {
-    applySupplierHistorySeedIfNeeded();
-    const repaired = repairDuplicateSupplierIds();
-    refreshSuppliers();
-    if (repaired > 0) {
-      showToast(
-        `${repaired} duplicate supplier ID theek ki gayi — kripya tagged medicines check kar lein`
-      );
+    if (!isUnlocked) return;
+    let cancelled = false;
+    const runSeed = () => {
+      void applySupplierHistorySeedIfNeeded().then(() => {
+        if (cancelled) return;
+        const repaired = repairDuplicateSupplierIds();
+        refreshSuppliers();
+        if (repaired > 0) {
+          showToast(
+            `${repaired} duplicate supplier ID theek ki gayi — kripya tagged medicines check kar lein`
+          );
+        }
+      });
+    };
+
+    const win = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof win.requestIdleCallback === 'function') {
+      const idleId = win.requestIdleCallback(runSeed, { timeout: 600 });
+      return () => {
+        cancelled = true;
+        win.cancelIdleCallback?.(idleId);
+      };
     }
-  }, [refreshSuppliers, showToast]);
+    const timer = window.setTimeout(runSeed, 150);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [isUnlocked, refreshSuppliers, showToast]);
 
   // Helper to broadcast a synced localStorage key
   const netBroadcastKey = useCallback((key: string) => {
     netClientRef.current?.broadcastKey(key);
   }, []);
 
-  // Initialize PeerJS Network Sync client
-  useEffect(() => {
-    const client = new NetworkSyncClient({
+  // Lazy-instantiate PeerJS Network Sync client only when user opens Network Settings
+  const ensureNetClient = useCallback(async (): Promise<NetworkSyncClient> => {
+    if (netClientRef.current) return netClientRef.current;
+    const { NetworkSyncClient: SyncClientCtor } = await import(
+      '../utils/networkSync'
+    );
+    if (netClientRef.current) return netClientRef.current;
+    const client = new SyncClientCtor({
       onStatusChange: (status) => setNetStatus(status),
       onRoleChange: (role) => setNetRole(role),
       onHostCodeReady: (code, hint) => {
@@ -811,19 +843,26 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       },
     });
     netClientRef.current = client;
-    return () => {
-      client.teardown();
-      netClientRef.current = null;
-    };
+    return client;
   }, [showToast]);
 
-  const netStartHost = useCallback(() => {
-    netClientRef.current?.startHost();
+  useEffect(() => {
+    return () => {
+      netClientRef.current?.teardown();
+      netClientRef.current = null;
+    };
   }, []);
 
-  const netStartJoin = useCallback((code: string) => {
-    netClientRef.current?.startJoin(code);
-  }, []);
+  const netStartHost = useCallback(() => {
+    void ensureNetClient().then((c) => c.startHost());
+  }, [ensureNetClient]);
+
+  const netStartJoin = useCallback(
+    (code: string) => {
+      void ensureNetClient().then((c) => c.startJoin(code));
+    },
+    [ensureNetClient]
+  );
 
   const netDisconnect = useCallback(() => {
     netClientRef.current?.disconnect();
@@ -2143,6 +2182,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
       for (const file of files) {
         try {
+          const XLSX = await import('xlsx');
           const buf = await file.arrayBuffer();
           const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
           const sheet = wb.Sheets[wb.SheetNames[0]];
@@ -2851,6 +2891,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const value: AppContextValue = {
     splashVisible,
+    skipSplash,
     isUnlocked,
     unlockApp,
     lockApp,
