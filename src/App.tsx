@@ -4,6 +4,7 @@ import { Sidebar } from './components/Sidebar';
 import { SplashLockGate } from './components/SplashLockGate';
 import { Topbar } from './components/Topbar';
 import { AppProvider, useApp } from './context/AppContext';
+import { SidebarProvider, useSidebar } from './context/SidebarContext';
 import { FileUploadPage } from './pages/FileUploadPage';
 
 const StockReportPage = lazy(() =>
@@ -125,6 +126,27 @@ const PageFallback: React.FC = () => (
   </div>
 );
 
+const WorkspaceFrame: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
+  const { sidebarCollapsed } = useSidebar();
+
+  return (
+    <div
+      className={`min-h-screen bg-[#EFF6F3] print-container ${
+        sidebarCollapsed ? 'lg:pl-[72px]' : 'lg:pl-64'
+      }`}
+    >
+      <Sidebar />
+      <div className="flex min-h-screen flex-col">
+        <Topbar />
+        <AutoSaveBanner />
+        <main className="flex-1 p-4 sm:p-6 lg:p-7">{children}</main>
+      </div>
+    </div>
+  );
+};
+
 const WorkspaceShell: React.FC = () => {
   const { currentPage, splashVisible, isUnlocked } = useApp();
 
@@ -135,26 +157,20 @@ const WorkspaceShell: React.FC = () => {
 
   return (
     <>
-      <div className="min-h-screen bg-[#F8FAFC] lg:pl-64 print-container">
-        <Sidebar />
-        <div className="flex min-h-screen flex-col">
-          <Topbar />
-          <AutoSaveBanner />
-          <main className="flex-1 p-4 sm:p-6 lg:p-8">
-            <Suspense fallback={<PageFallback />}>
-              {currentPage === 1 && <FileUploadPage />}
-              {currentPage === 2 && <StockReportPage />}
-              {currentPage === 3 && <OrderSheetPage />}
-              {currentPage === 4 && <PdfPrintPage />}
-              {currentPage === 5 && <PurchaseTrackerPage />}
-              {currentPage === 6 && <FilterOrdersPage />}
-            </Suspense>
-          </main>
-        </div>
-      </div>
+      <WorkspaceFrame>
+        <Suspense fallback={<PageFallback />}>
+          <div key={currentPage} className="animate-page-in">
+            {currentPage === 1 && <FileUploadPage />}
+            {currentPage === 2 && <StockReportPage />}
+            {currentPage === 3 && <OrderSheetPage />}
+            {currentPage === 4 && <PdfPrintPage />}
+            {currentPage === 5 && <PurchaseTrackerPage />}
+            {currentPage === 6 && <FilterOrdersPage />}
+          </div>
+        </Suspense>
+      </WorkspaceFrame>
 
       <NewOrderModal />
-      <ConfirmModal />
       <Suspense fallback={null}>
         <NetworkModal />
         <CarryForwardModal />
@@ -175,6 +191,7 @@ const WorkspaceShell: React.FC = () => {
         <BillLoadingModal />
         <BillReviewModal />
       </Suspense>
+      <ConfirmModal />
       <FloatingOverlays />
     </>
   );
@@ -182,9 +199,11 @@ const WorkspaceShell: React.FC = () => {
 
 export function App() {
   return (
-    <AppProvider>
-      <WorkspaceShell />
-    </AppProvider>
+    <SidebarProvider>
+      <AppProvider>
+        <WorkspaceShell />
+      </AppProvider>
+    </SidebarProvider>
   );
 }
 

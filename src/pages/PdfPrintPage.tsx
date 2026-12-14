@@ -241,11 +241,11 @@ export const PdfPrintPage: React.FC = () => {
 
       {/* A4 Paper Preview Stage */}
       <div className="relative mx-auto max-w-[860px] pb-6">
-        <article className="relative z-10 rounded-xl border border-[#E2E8F0] bg-white p-5 shadow-elevated sm:p-7">
+        <article className="relative z-10 overflow-hidden rounded-xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white p-5 shadow-elevated sm:p-7">
           {/* Letterhead */}
           <header className="flex flex-col items-center justify-between gap-3 border-b-2 border-[#0F766E] pb-4 text-center sm:flex-row sm:text-left">
             <div className="flex flex-col items-center gap-3 sm:flex-row">
-              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#E2E8F0] bg-white p-0.5 shadow-sm">
+              <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-[#0F172A] bg-white p-0.5 shadow-sm">
                 <img
                   src={storeLogoUrl}
                   alt="Sarita Pharmacy"
@@ -256,26 +256,26 @@ export const PdfPrintPage: React.FC = () => {
                 <div className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-[#0F766E]">
                   Purchase Order Sheet
                 </div>
-                <h2 className="mt-0.5 text-2xl font-bold tracking-tight text-[#0F766E]">
+                <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight text-[#0F766E]">
                   Sarita Pharmacy
                 </h2>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs font-bold text-[#0F172A]">
                   5/1/1 Madhokunj Katra, Prayagraj - 211002
                 </p>
               </div>
             </div>
-            <div className="text-center font-mono text-xs text-[#64748B] sm:text-right">
+            <div className="text-center font-mono text-xs font-bold text-[#0F172A] sm:text-right">
               <div>
                 Order Date:{' '}
-                <strong className="text-[#0F172A]">{dateStr}</strong>
+                <strong className="font-extrabold text-[#0F172A]">{dateStr}</strong>
               </div>
               <div className="mt-0.5">
                 Items:{' '}
-                <strong className="text-[#0F172A] tabular-nums">
+                <strong className="font-extrabold text-[#0F172A] tabular-nums">
                   {selectedItems.length}
                 </strong>{' '}
                 · Total Strips:{' '}
-                <strong className="text-[#0F766E] tabular-nums">
+                <strong className="font-extrabold text-[#0F766E] tabular-nums">
                   {totalStrips}
                 </strong>
               </div>
@@ -284,9 +284,9 @@ export const PdfPrintPage: React.FC = () => {
 
           {/* Preview Table */}
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full border-collapse text-left text-xs">
+            <table className="w-full border-collapse text-left text-xs font-bold text-[#0F172A]">
               <thead>
-                <tr className="bg-[#0F766E] text-[10.5px] font-semibold uppercase tracking-wider text-white">
+                <tr className="bg-[#0F766E] text-[10.5px] font-extrabold uppercase tracking-wider text-white">
                   <th className="w-10 px-2.5 py-2.5 text-center">#</th>
                   <th className="px-3 py-2.5">Medicine Name</th>
                   <th className="px-2.5 py-2.5 text-center">Sold</th>
@@ -298,7 +298,7 @@ export const PdfPrintPage: React.FC = () => {
                   <th className="px-3 py-2.5">Notes</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-200">
                 {selectedItems.map((it, i) => {
                   const isNotRec =
                     isItemCarried(it) ||
@@ -331,26 +331,26 @@ export const PdfPrintPage: React.FC = () => {
                               : 'bg-[#F8FAFC]'
                       }
                     >
-                      <td className="px-2.5 py-2 text-center font-mono text-[11px] text-slate-400 tabular-nums">
+                      <td className="px-2.5 py-2 text-center font-mono text-[11px] font-bold text-[#0F172A] tabular-nums">
                         {String(i + 1).padStart(2, '0')}
                       </td>
-                      <td className="px-3 py-2 font-semibold text-[#0F172A]">
+                      <td className="px-3 py-2 font-bold text-[#0F172A]">
                         <div>{it.name}</div>
                         {supName && (
-                          <div className="mt-0.5 text-[10px] font-medium text-[#64748B]">
+                          <div className="mt-0.5 text-[10px] font-bold text-[#1E293B]">
                             Supplier: {supName}
                           </div>
                         )}
                       </td>
-                      <td className="px-2.5 py-2 text-center font-mono text-slate-600 tabular-nums">
+                      <td className="px-2.5 py-2 text-center font-mono font-bold text-[#0F172A] tabular-nums">
                         {it.sold}
                       </td>
-                      <td className="px-2.5 py-2 text-center font-mono text-slate-600 tabular-nums">
+                      <td className="px-2.5 py-2 text-center font-mono font-bold text-[#0F172A] tabular-nums">
                         {it.stock}
                       </td>
-                      <td className="px-2.5 py-2 text-center font-mono text-sm font-bold text-[#0F766E] tabular-nums">
+                      <td className="px-2.5 py-2 text-center font-mono text-sm font-extrabold text-[#0F766E] tabular-nums">
                         {it.orderQty}{' '}
-                        <span className="text-[10px] font-normal text-slate-400">
+                        <span className="text-[10px] font-bold text-[#0F172A]">
                           strips
                         </span>
                       </td>
@@ -360,10 +360,8 @@ export const PdfPrintPage: React.FC = () => {
                         {priLabel}
                       </td>
                       <td
-                        className={`px-3 py-2 text-[11px] ${
-                          isNotRec
-                            ? 'font-semibold text-[#B91C1C]'
-                            : 'text-[#475569]'
+                        className={`px-3 py-2 text-[11px] font-bold ${
+                          isNotRec ? 'text-[#B91C1C]' : 'text-[#0F172A]'
                         }`}
                       >
                         {it.notes || '—'}
@@ -376,11 +374,11 @@ export const PdfPrintPage: React.FC = () => {
                 <tr className="border-t-2 border-[#0F766E] bg-[#F0FDFA]">
                   <td
                     colSpan={4}
-                    className="px-3 py-3 text-xs font-bold uppercase tracking-wider text-[#0F766E]"
+                    className="px-3 py-3 text-xs font-extrabold uppercase tracking-wider text-[#0F766E]"
                   >
                     Total Order (Strips)
                   </td>
-                  <td className="px-2.5 py-3 text-center font-mono text-base font-bold text-[#0F766E] tabular-nums">
+                  <td className="px-2.5 py-3 text-center font-mono text-base font-extrabold text-[#0F766E] tabular-nums">
                     {totalStrips}
                   </td>
                   <td colSpan={2} />
@@ -390,7 +388,7 @@ export const PdfPrintPage: React.FC = () => {
           </div>
 
           {/* Closing Signature Block */}
-          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E2E8F0] pt-4 text-xs text-[#64748B]">
+          <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#CBD5E1] pt-4 text-xs font-bold text-[#0F172A]">
             <span>Sarita Pharmacy — Order Management System</span>
             <span>Hastaakshar / Signature: ___________________________</span>
           </div>

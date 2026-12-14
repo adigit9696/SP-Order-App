@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
   ArrowDownUp,
@@ -67,6 +67,7 @@ export const OrderSheetPage: React.FC = () => {
     pendingCount,
     openCarryForwardModal,
     openSnapshotModal,
+    jumpToOrderTableTrigger,
     supplierNamesMap,
     openRowSupplierModal,
     openAssignSupplierModal,
@@ -85,16 +86,31 @@ export const OrderSheetPage: React.FC = () => {
 
   const rowRefs = useRef<Record<number, HTMLTableRowElement | null>>({});
   const qtyInputRefs = useRef<Record<number, HTMLInputElement | null>>({});
+  const orderTableSectionRef = useRef<HTMLDivElement>(null);
   const flashTimerRef = useRef<number | null>(null);
   const skipNextBlurCommitRef = useRef(false);
   const aiPhotoInputRef = useRef<HTMLInputElement>(null);
   const billPdfInputRef = useRef<HTMLInputElement>(null);
 
+  const [quickFilter, setQuickFilter] = useState<
+    'all' | 'selected' | 'nosup' | 'notrec'
+  >('all');
   const [editingQty, setEditingQty] = useState<{
     idx: number;
     value: string;
   } | null>(null);
   const [savedFlashIdx, setSavedFlashIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (jumpToOrderTableTrigger > 0) {
+      window.setTimeout(() => {
+        orderTableSectionRef.current?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }, 80);
+    }
+  }, [jumpToOrderTableTrigger]);
 
   const commitQtyEdit = (
     realIdx: number,
@@ -116,6 +132,7 @@ export const OrderSheetPage: React.FC = () => {
 
   const summary = useMemo(() => {
     const totalItems = items.length;
+    const checkedCount = items.filter((i) => i.checked && i.orderQty > 0).length;
     const totalQty = items.reduce(
       (s, i) => s + (i.checked ? i.orderQty : 0),
       0
@@ -124,14 +141,17 @@ export const OrderSheetPage: React.FC = () => {
     const med = items.filter((i) => i.pri === 'M').length;
     const reg = items.filter((i) => i.pri === 'R').length;
     const carriedCount = items.filter((i) => isItemCarried(i)).length;
+    const noSupplierCount = items.filter((i) => !i.supplier).length;
     const sumPri = Math.max(1, imp + med + reg);
     return {
       totalItems,
+      checkedCount,
       totalQty,
       imp,
       med,
       reg,
       carriedCount,
+      noSupplierCount,
       impPct: (imp / sumPri) * 100,
       medPct: (med / sumPri) * 100,
       regPct: (reg / sumPri) * 100,
@@ -146,9 +166,18 @@ export const OrderSheetPage: React.FC = () => {
       .filter(({ it }) => {
         const nameFit = !q || it.name.toLowerCase().includes(q);
         const priFit = pf === 'all' || it.pri === pf;
-        return nameFit && priFit;
+        const quickFit =
+          quickFilter === 'all'
+            ? true
+            : quickFilter === 'selected'
+              ? it.checked && it.orderQty > 0
+              : quickFilter === 'nosup'
+                ? !it.supplier
+                : isItemCarried(it) ||
+                  it.notes.toLowerCase().includes('not received');
+        return nameFit && priFit && quickFit;
       });
-  }, [items, orderSearch, pendingVersion, pf]);
+  }, [items, orderSearch, pendingVersion, pf, quickFilter]);
 
   const handleRowKeyDown = (
     e: React.KeyboardEvent<HTMLTableRowElement>,
@@ -428,7 +457,7 @@ export const OrderSheetPage: React.FC = () => {
       </div>
 
       {/* Summary Chips + Real Priority Mix */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3.5 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white p-3.5 shadow-card">
         <div className="flex flex-wrap items-center gap-2">
           <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-600">
             <span>Items</span>
@@ -603,7 +632,11 @@ export const OrderSheetPage: React.FC = () => {
       )}
 
       {/* Search, Sort & Supplier Toolbar */}
-      <div className="space-y-2 rounded-xl border border-[#E2E8F0] bg-white p-2.5 shadow-card">
+      <div
+        ref={orderTableSectionRef}
+        id="os-table-anchor"
+        className="space-y-2 rounded-xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white p-2.5 shadow-card"
+      >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-1 flex-wrap items-center gap-2">
             <div className="relative min-w-[200px] flex-1 sm:max-w-xs">
@@ -613,14 +646,24 @@ export const OrderSheetPage: React.FC = () => {
                 value={orderSearch}
                 onChange={(e) => setOrderSearch(e.target.value)}
                 placeholder="Search medicines…"
-                className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pl-9 pr-3 text-xs text-[#0F172A] placeholder:text-slate-400 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
+                className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] py-1.5 pl-9 pr-8 text-xs text-[#0F172A] placeholder:text-slate-400 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
               />
+              {orderSearch && (
+                <button
+                  type="button"
+                  onClick={() => setOrderSearch('')}
+                  aria-label="Clear search"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
 
             <button
               type="button"
               onClick={() => setAllOrderChecked(true)}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0F766E]"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#0F766E] active:scale-[0.98]"
             >
               <Check className="h-3.5 w-3.5" />
               Select All
@@ -629,11 +672,17 @@ export const OrderSheetPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setAllOrderChecked(false)}
-              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#B91C1C]"
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-100 hover:text-[#B91C1C] active:scale-[0.98]"
             >
               <X className="h-3.5 w-3.5" />
               Deselect All
             </button>
+
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#B6DCD1] bg-[#F4FBF8] px-2.5 py-1 font-mono text-[11px] font-bold text-[#0F766E] tabular-nums">
+              <span>{summary.checkedCount} sel</span>
+              <span className="text-[#99D5C4]">·</span>
+              <span>{summary.totalQty} strips</span>
+            </span>
           </div>
 
           <div
@@ -731,15 +780,48 @@ export const OrderSheetPage: React.FC = () => {
             <FileSpreadsheet className="h-3.5 w-3.5 text-[#0F766E]" />
             Import Purchase History
           </button>
+
+          <div className="h-4 w-px bg-slate-200" />
+
+          {/* Quick Filters */}
+          <div className="inline-flex flex-wrap items-center gap-1">
+            {(
+              [
+                { key: 'all', label: 'All' },
+                { key: 'selected', label: 'Selected Only' },
+                {
+                  key: 'nosup',
+                  label: `No Supplier (${summary.noSupplierCount})`,
+                },
+                {
+                  key: 'notrec',
+                  label: `Not Received (${summary.carriedCount})`,
+                },
+              ] as const
+            ).map((chip) => (
+              <button
+                key={chip.key}
+                type="button"
+                onClick={() => setQuickFilter(chip.key)}
+                className={`rounded-md px-2 py-1 text-[11px] font-semibold transition ${
+                  quickFilter === chip.key
+                    ? 'bg-[#0F766E] text-white'
+                    : 'bg-slate-100 text-slate-600 hover:bg-emerald-50 hover:text-[#0F766E]'
+                }`}
+              >
+                {chip.label}
+              </button>
+            ))}
+          </div>
         </div>
       </div>
 
       {/* Order Table */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-white shadow-card">
-        <div className="overflow-x-auto rounded-xl">
+      <div className="overflow-hidden rounded-xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white shadow-card">
+        <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-[13px]">
             <thead>
-              <tr className="sticky top-0 z-10 border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <tr className="sticky top-0 z-10 border-b border-[#CBE7DF] bg-[#ECFDF5] text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">
                 <th className="w-10 py-3 pl-4 pr-2" />
                 <th className="w-11 px-2 py-3 text-center">#</th>
                 <th className="min-w-[240px] px-3 py-3">Medicine Name</th>
@@ -816,7 +898,7 @@ export const OrderSheetPage: React.FC = () => {
                       tabIndex={0}
                       onKeyDown={(e) => handleRowKeyDown(e, visIdx, realIdx)}
                       style={{ opacity: it.checked ? 1 : 0.48 }}
-                      className={`group relative cursor-pointer transition-colors focus:bg-[#F0FDFA] focus:outline-none focus:ring-1 focus:ring-inset focus:ring-[#0F766E]/40 ${
+                      className={`group relative cursor-pointer scroll-my-20 transition-colors focus:bg-[#F0FDFA] focus:outline-none focus:ring-1 focus:ring-inset focus:ring-[#0F766E]/40 ${
                         carriedFlag
                           ? 'bg-[#FFF1F2]/35 hover:bg-[#FFF1F2]/60'
                           : 'hover:bg-slate-50/80'

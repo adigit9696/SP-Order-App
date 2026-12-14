@@ -11,6 +11,7 @@ import {
   Trash2,
   Upload,
   User,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { fmtDateKeySort } from '../utils/margParsers';
@@ -130,7 +131,7 @@ export const OrderHistoryPanel: React.FC = () => {
   return (
     <div
       ref={panelRef}
-      className="rounded-xl border border-[#E2E8F0] bg-white shadow-card"
+      className="overflow-hidden rounded-xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white shadow-card"
     >
       <input
         ref={restoreInputRef}
@@ -146,18 +147,21 @@ export const OrderHistoryPanel: React.FC = () => {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="flex w-full items-center justify-between px-4 py-3 text-left transition hover:bg-slate-50/80"
+        className="flex w-full items-center justify-between px-4 py-3 text-left transition hover:bg-[#F0FDFA]/70"
       >
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <History className="h-4 w-4 text-[#0F766E]" />
           <span className="text-[13px] font-semibold text-[#0F172A]">
             Order History &amp; Activity Log
           </span>
           {totalOrders > 0 && (
-            <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-600 tabular-nums">
+            <span className="rounded-full bg-[#ECFDF5] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F766E] tabular-nums">
               {totalOrders} saved
             </span>
           )}
+          <span className="rounded-full border border-[#B6DCD1] bg-[#F4FBF8] px-2 py-0.5 text-[10px] font-semibold text-[#0F766E]">
+            Last 7 Days
+          </span>
         </div>
         <ChevronDown
           className={`h-4 w-4 text-slate-500 transition-transform duration-200 ${
@@ -196,7 +200,10 @@ export const OrderHistoryPanel: React.FC = () => {
                     value={histViewingOrderNo || ''}
                     onChange={(e) => {
                       const v = parseInt(e.target.value, 10);
-                      if (v) loadHistoryOrder(v);
+                      if (v) {
+                        setOpen(false);
+                        loadHistoryOrder(v);
+                      }
                     }}
                     className="rounded-lg border border-[#E2E8F0] bg-white py-1.5 pl-3 pr-8 text-xs font-medium text-[#0F172A] focus:border-[#0F766E] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
                   >
@@ -230,8 +237,18 @@ export const OrderHistoryPanel: React.FC = () => {
                     value={histSearch}
                     onChange={(e) => setHistSearch(e.target.value)}
                     placeholder="Medicine, date ya Order #"
-                    className="w-48 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pl-8 pr-3 text-xs text-[#0F172A] focus:border-[#0F766E] focus:bg-white focus:outline-none"
+                    className="w-48 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pl-8 pr-7 text-xs text-[#0F172A] focus:border-[#0F766E] focus:bg-white focus:outline-none"
                   />
+                  {histSearch && (
+                    <button
+                      type="button"
+                      onClick={() => setHistSearch('')}
+                      aria-label="Clear history search"
+                      className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -360,17 +377,23 @@ export const OrderHistoryPanel: React.FC = () => {
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
-                              onClick={() => loadHistoryOrder(rec.orderNo)}
-                              className="inline-flex items-center gap-1 rounded-lg bg-[#0F766E] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#0D9488]"
+                              onClick={() => {
+                                setOpen(false);
+                                loadHistoryOrder(rec.orderNo);
+                              }}
+                              className="inline-flex items-center gap-1 rounded-lg bg-[#0F766E] px-2.5 py-1 text-xs font-semibold text-white transition hover:bg-[#0D9488] active:scale-[0.98]"
                             >
                               <Download className="h-3 w-3" />
                               Load
                             </button>
                             <button
                               type="button"
-                              onClick={() => duplicateHistoryOrder(rec.orderNo)}
+                              onClick={() => {
+                                setOpen(false);
+                                duplicateHistoryOrder(rec.orderNo);
+                              }}
                               title="Copy as new editable order"
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.98]"
                             >
                               <Copy className="h-3 w-3" />
                               Duplicate

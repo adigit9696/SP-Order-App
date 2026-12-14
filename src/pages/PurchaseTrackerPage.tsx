@@ -1,5 +1,4 @@
 import React, { useMemo, useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
 import {
   AlertCircle,
   ArrowRight,
@@ -17,7 +16,11 @@ import { useApp } from '../context/AppContext';
 import type { PurchaseFilterKey, PurchaseRow } from '../types/pharmacy';
 import { exportPurchaseExcel } from '../utils/excelExports';
 import { extractPurchase, parseCSV } from '../utils/margParsers';
-import { getPurchasePrintHTML, openPrintWindow } from '../utils/printEngine';
+import {
+  getExtraItemsPrintHTML,
+  getPurchasePrintHTML,
+  openPrintWindow,
+} from '../utils/printEngine';
 import { getStaleThresholdDays, pendingDaysFor } from '../utils/storage';
 
 export const PurchaseTrackerPage: React.FC = () => {
@@ -97,7 +100,7 @@ export const PurchaseTrackerPage: React.FC = () => {
     }
 
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       const result = e.target?.result;
       if (!result) return;
 
@@ -106,6 +109,7 @@ export const PurchaseTrackerPage: React.FC = () => {
         if (file.name.toLowerCase().endsWith('.csv')) {
           rows = parseCSV(String(result));
         } else {
+          const XLSX = await import('xlsx');
           const wb = XLSX.read(result, { type: 'binary' });
           const ws = wb.Sheets[wb.SheetNames[0]];
           rows = XLSX.utils.sheet_to_json(ws, { defval: '', header: 1 });
@@ -141,7 +145,23 @@ export const PurchaseTrackerPage: React.FC = () => {
     showToast(`Purchase Tracker exported as ${fname}`);
   };
 
+  const handlePrintExtra = () => {
+    const listToPrint = filteredExtra.length ? filteredExtra : purExtra;
+    const html = getExtraItemsPrintHTML(listToPrint, true);
+    if (!html) {
+      showToast('Print karne ke liye koi extra item nahi hai');
+      return;
+    }
+    const now = new Date();
+    const fname = `Sarita-Pharmacy-Extra-Items-${now.getDate()}-${now.getMonth() + 1}-${now.getFullYear()}`;
+    openPrintWindow(html, fname, showToast);
+  };
+
   const handlePrint = () => {
+    if (purFilter === 'extra') {
+      handlePrintExtra();
+      return;
+    }
     const html = getPurchasePrintHTML(purRows, purExtra, purFilter);
     if (!html) {
       showToast('Koi purchase data nahi!');
@@ -263,13 +283,24 @@ export const PurchaseTrackerPage: React.FC = () => {
               Export Excel
             </button>
 
+            {counts.extra > 0 && (
+              <button
+                type="button"
+                onClick={handlePrintExtra}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-3.5 py-1.5 text-xs font-semibold text-[#0F766E] shadow-card transition hover:bg-[#CCFBF1]"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Print Extra Items ({filteredExtra.length})
+              </button>
+            )}
+
             <button
               type="button"
               onClick={handlePrint}
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0D9488]"
             >
               <Printer className="h-3.5 w-3.5" />
-              Print Report
+              {purFilter === 'extra' ? 'Print Extra List' : 'Print Report'}
             </button>
           </div>
         )}
@@ -278,7 +309,7 @@ export const PurchaseTrackerPage: React.FC = () => {
       {/* Upload View */}
       {purRows.length === 0 ? (
         <div className="grid gap-6 lg:grid-cols-3">
-          <div className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white shadow-card lg:col-span-2">
+          <div className="overflow-hidden rounded-2xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white shadow-card lg:col-span-2">
             <div className="bg-gradient-to-br from-[#0F172A] via-[#1E3A8A] to-[#1D4ED8] p-6 text-white sm:p-7">
               <div className="mb-2 inline-flex rounded-full border border-blue-300/30 bg-white/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-blue-100">
                 Marg ERP Integration
@@ -473,7 +504,7 @@ export const PurchaseTrackerPage: React.FC = () => {
           )}
 
           {/* Toolbar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3 shadow-card">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white p-3 shadow-card">
             <div className="flex flex-1 flex-wrap items-center gap-4">
               <div className="relative min-w-[200px] flex-1 sm:max-w-sm">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -482,8 +513,18 @@ export const PurchaseTrackerPage: React.FC = () => {
                   value={purSearch}
                   onChange={(e) => setPurSearch(e.target.value)}
                   placeholder="Search medicines…"
-                  className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pl-9 pr-3 text-xs text-[#0F172A] placeholder:text-slate-400 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
+                  className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] py-1.5 pl-9 pr-8 text-xs text-[#0F172A] placeholder:text-slate-400 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
                 />
+                {purSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setPurSearch('')}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
 
               <label className="inline-flex cursor-pointer select-none items-center gap-2.5">
@@ -525,101 +566,108 @@ export const PurchaseTrackerPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Main Reconciliation Table */}
-          <div className="rounded-xl border border-[#E2E8F0] bg-white shadow-card">
-            <div className="overflow-x-auto rounded-xl">
-              <table className="w-full border-collapse text-left text-[13px]">
-                <thead>
-                  <tr className="sticky top-0 z-10 border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
-                    <th className="w-12 px-4 py-3 text-center">#</th>
-                    <th className="min-w-[230px] px-4 py-3">Medicine Name</th>
-                    <th className="px-4 py-3 text-center">Closing Stock</th>
-                    <th className="px-4 py-3 text-center">Ordered</th>
-                    <th className="px-4 py-3 text-center">Received</th>
-                    <th className="px-4 py-3 text-center">Difference</th>
-                    <th className="px-4 py-3 text-center">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {purFilter === 'extra' ? (
-                    <tr>
-                      <td
-                        colSpan={7}
-                        className="px-6 py-8 text-center text-xs italic text-slate-400"
-                      >
-                        Extra items neeche table mein hain ↓
-                      </td>
+          {/* Main Reconciliation Table (hidden when viewing only Extra Items) */}
+          {purFilter !== 'extra' && (
+            <div className="overflow-hidden rounded-xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white shadow-card">
+              <div className="overflow-x-auto">
+                <table className="w-full border-collapse text-left text-[13px]">
+                  <thead>
+                    <tr className="sticky top-0 z-10 border-b border-[#CBE7DF] bg-[#ECFDF5] text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">
+                      <th className="w-12 px-4 py-3 text-center">#</th>
+                      <th className="min-w-[230px] px-4 py-3">
+                        Medicine Name
+                      </th>
+                      <th className="px-4 py-3 text-center">Closing Stock</th>
+                      <th className="px-4 py-3 text-center">Ordered</th>
+                      <th className="px-4 py-3 text-center">Received</th>
+                      <th className="px-4 py-3 text-center">Difference</th>
+                      <th className="px-4 py-3 text-center">Status</th>
                     </tr>
-                  ) : filteredRows.length === 0 ? (
-                    <tr>
-                      <td
-                        colSpan={7}
-                        className="px-6 py-10 text-center text-xs text-slate-400"
-                      >
-                        No items match this filter
-                      </td>
-                    </tr>
-                  ) : purGroupByBill ? (
-                    groupedMain.map((grp) => (
-                      <React.Fragment key={grp.bill}>
-                        <tr className="bg-slate-100/80">
-                          <td
-                            colSpan={7}
-                            className="px-4 py-2 text-xs font-bold text-[#0F172A]"
-                          >
-                            {grp.bill}{' '}
-                            <span className="font-normal text-[#64748B]">
-                              ({grp.entries.length} items)
-                            </span>
-                          </td>
-                        </tr>
-                        {grp.entries.map(({ r, realIdx }, idxInGrp) => (
-                          <PurchaseTableRow
-                            key={`${r.name}-${realIdx}`}
-                            r={r}
-                            serial={idxInGrp + 1}
-                            realIdx={realIdx}
-                            staleThreshold={staleThreshold}
-                            onStatusChange={changePurchaseStatus}
-                          />
-                        ))}
-                      </React.Fragment>
-                    ))
-                  ) : (
-                    filteredRows.map(({ r, realIdx }, i) => (
-                      <PurchaseTableRow
-                        key={`${r.name}-${realIdx}`}
-                        r={r}
-                        serial={i + 1}
-                        realIdx={realIdx}
-                        staleThreshold={staleThreshold}
-                        onStatusChange={changePurchaseStatus}
-                      />
-                    ))
-                  )}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredRows.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={7}
+                          className="px-6 py-10 text-center text-xs text-slate-400"
+                        >
+                          No items match this filter
+                        </td>
+                      </tr>
+                    ) : purGroupByBill ? (
+                      groupedMain.map((grp) => (
+                        <React.Fragment key={grp.bill}>
+                          <tr className="bg-slate-100/80">
+                            <td
+                              colSpan={7}
+                              className="px-4 py-2 text-xs font-bold text-[#0F172A]"
+                            >
+                              {grp.bill}{' '}
+                              <span className="font-normal text-[#64748B]">
+                                ({grp.entries.length} items)
+                              </span>
+                            </td>
+                          </tr>
+                          {grp.entries.map(({ r, realIdx }, idxInGrp) => (
+                            <PurchaseTableRow
+                              key={`${r.name}-${realIdx}`}
+                              r={r}
+                              serial={idxInGrp + 1}
+                              realIdx={realIdx}
+                              staleThreshold={staleThreshold}
+                              onStatusChange={changePurchaseStatus}
+                            />
+                          ))}
+                        </React.Fragment>
+                      ))
+                    ) : (
+                      filteredRows.map(({ r, realIdx }, i) => (
+                        <PurchaseTableRow
+                          key={`${r.name}-${realIdx}`}
+                          r={r}
+                          serial={i + 1}
+                          realIdx={realIdx}
+                          staleThreshold={staleThreshold}
+                          onStatusChange={changePurchaseStatus}
+                        />
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Extra Items Section */}
-          {(purFilter === 'all' || purFilter === 'extra') &&
-            filteredExtra.length > 0 && (
-              <div className="space-y-3 pt-2">
-                <div className="flex items-center gap-3">
-                  <div className="h-px flex-1 bg-[#E2E8F0]" />
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1D4ED8]">
+          {(purFilter === 'all' || purFilter === 'extra') && (
+            <div className="space-y-3 pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-1 items-center gap-3">
+                  <div className="h-px flex-1 bg-[#CBE7DF]" />
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#0F766E]">
                     <ShoppingCart className="h-3.5 w-3.5" />
                     Extra Items Received (Not in Order) · {filteredExtra.length}
                   </span>
-                  <div className="h-px flex-1 bg-[#E2E8F0]" />
+                  <div className="h-px flex-1 bg-[#CBE7DF]" />
                 </div>
+                {filteredExtra.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handlePrintExtra}
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0D9488]"
+                  >
+                    <Printer className="h-3.5 w-3.5" />
+                    Print Extra Items ({filteredExtra.length})
+                  </button>
+                )}
+              </div>
 
-                <div className="rounded-xl border border-[#C7D2FE] bg-white shadow-card">
-                  <div className="overflow-x-auto rounded-xl">
+              {filteredExtra.length > 0 ? (
+                <div className="overflow-hidden rounded-xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white shadow-card">
+                  <div className="overflow-x-auto">
                     <table className="w-full border-collapse text-left text-[13px]">
                       <thead>
-                        <tr className="border-b border-[#C7D2FE] bg-[#EEF2FF] text-[11px] font-semibold uppercase tracking-wider text-[#1D4ED8]">
+                        <tr className="border-b border-[#CBE7DF] bg-[#ECFDF5] text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">
                           <th className="w-14 px-4 py-2.5 text-center">#</th>
                           <th className="px-4 py-2.5">Medicine Name</th>
                           <th className="w-40 px-4 py-2.5 text-center">
@@ -631,18 +679,18 @@ export const PurchaseTrackerPage: React.FC = () => {
                         {filteredExtra.map((p, idx) => (
                           <tr
                             key={`${p.name}-${idx}`}
-                            className="hover:bg-[#EEF2FF]/45"
+                            className="transition-colors hover:bg-emerald-50/40"
                           >
                             <td className="px-4 py-2.5 text-center font-mono text-xs text-slate-400 tabular-nums">
                               {String(idx + 1).padStart(2, '0')}
                             </td>
-                            <td className="px-4 py-2.5 font-medium text-[#0F172A]">
+                            <td className="px-4 py-2.5 font-semibold text-[#0F172A]">
                               <div className="flex items-center gap-2">
-                                <PackagePlus className="h-3.5 w-3.5 text-[#1D4ED8]" />
+                                <PackagePlus className="h-3.5 w-3.5 text-[#0F766E]" />
                                 <span>{p.name}</span>
                               </div>
                             </td>
-                            <td className="px-4 py-2.5 text-center font-mono font-bold text-[#1D4ED8] tabular-nums">
+                            <td className="px-4 py-2.5 text-center font-mono font-bold text-[#0F766E] tabular-nums">
                               {Math.round(p.qty)}
                             </td>
                           </tr>
@@ -651,8 +699,13 @@ export const PurchaseTrackerPage: React.FC = () => {
                     </table>
                   </div>
                 </div>
-              </div>
-            )}
+              ) : (
+                <div className="rounded-xl border border-dashed border-[#CBE7DF] bg-white py-8 text-center text-xs text-[#64748B]">
+                  No extra items found{purSearch ? ' matching your search.' : '.'}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
     </div>

@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
 import {
   ClipboardList,
   FileSpreadsheet,
@@ -18,7 +17,7 @@ export const FilterOrdersPage: React.FC = () => {
 
   const handleFilterFile = (file: File) => {
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       const result = e.target?.result;
       if (!result) return;
 
@@ -27,6 +26,7 @@ export const FilterOrdersPage: React.FC = () => {
         if (file.name.toLowerCase().endsWith('.csv')) {
           rows = parseFilterCSV(String(result));
         } else {
+          const XLSX = await import('xlsx');
           const wb = XLSX.read(result, { type: 'binary' });
           const ws = wb.Sheets[wb.SheetNames[0]];
           rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
@@ -88,7 +88,7 @@ export const FilterOrdersPage: React.FC = () => {
 
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Drop Zone */}
-        <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-card lg:col-span-3">
+        <div className="overflow-hidden rounded-2xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white p-6 shadow-card lg:col-span-3">
           <div
             onClick={() => inputRef.current?.click()}
             onDragOver={(e) => {

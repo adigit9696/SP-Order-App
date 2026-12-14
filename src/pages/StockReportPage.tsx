@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   ArrowRight,
@@ -7,6 +7,7 @@ import {
   FileSpreadsheet,
   Package,
   Search,
+  X,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { exportStockExcel } from '../utils/excelExports';
@@ -46,6 +47,17 @@ export const StockReportPage: React.FC = () => {
       return matchesName && matchesAlert;
     });
   }, [data, lowStockOnly, lowStockThreshold, stockSearch]);
+
+  const [visibleLimit, setVisibleLimit] = useState(250);
+
+  useEffect(() => {
+    setVisibleLimit(250);
+  }, [stockSearch, lowStockOnly, data]);
+
+  const displayedData = useMemo(
+    () => filteredData.slice(0, visibleLimit),
+    [filteredData, visibleLimit]
+  );
 
   const todayFormatted = new Date().toLocaleDateString('en-IN', {
     day: '2-digit',
@@ -212,7 +224,7 @@ export const StockReportPage: React.FC = () => {
       )}
 
       {/* Search Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-white p-3 shadow-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white p-3 shadow-card">
         <div className="relative w-full max-w-md flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
           <input
@@ -220,21 +232,31 @@ export const StockReportPage: React.FC = () => {
             value={stockSearch}
             onChange={(e) => setStockSearch(e.target.value)}
             placeholder="Search medicines…"
-            className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] py-1.5 pl-9 pr-3 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
+            className="w-full rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] py-1.5 pl-9 pr-8 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#0F766E] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0F766E]/15"
           />
+          {stockSearch && (
+            <button
+              type="button"
+              onClick={() => setStockSearch('')}
+              aria-label="Clear search"
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          )}
         </div>
         <div className="font-mono text-xs text-[#64748B] tabular-nums">
-          Showing <b className="text-[#0F172A]">{filteredData.length}</b> of{' '}
-          {data.length} items
+          Showing <b className="text-[#0F172A]">{displayedData.length}</b> of{' '}
+          {filteredData.length} matched ({data.length} total)
         </div>
       </div>
 
       {/* Data Table */}
-      <div className="rounded-xl border border-[#E2E8F0] bg-white shadow-card">
-        <div className="overflow-x-auto rounded-xl">
+      <div className="overflow-hidden rounded-xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white shadow-card">
+        <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-[13px]">
             <thead>
-              <tr className="sticky top-0 z-10 border-b border-[#E2E8F0] bg-[#F8FAFC] text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">
+              <tr className="sticky top-0 z-10 border-b border-[#CBE7DF] bg-[#ECFDF5] text-[11px] font-semibold uppercase tracking-wider text-[#0F766E]">
                 <th className="w-12 px-4 py-3 text-center">#</th>
                 <th className="min-w-[220px] px-4 py-3">Medicine Name</th>
                 <th className="px-4 py-3">Packing</th>
@@ -261,7 +283,7 @@ export const StockReportPage: React.FC = () => {
                   </td>
                 </tr>
               ) : (
-                filteredData.map((r, i) => {
+                displayedData.map((r, i) => {
                   const zero = isZeroStock(r);
                   const low = isLowStock(r, lowStockThreshold);
                   const dr = daysRemaining(r);
@@ -352,6 +374,30 @@ export const StockReportPage: React.FC = () => {
             </tbody>
           </table>
         </div>
+        {filteredData.length > displayedData.length && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#CBE7DF] bg-[#F4FBF8] px-4 py-3 text-xs">
+            <span className="font-mono text-[#0F766E]">
+              {filteredData.length - displayedData.length} more rows hidden for
+              smooth PC performance
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setVisibleLimit((n) => n + 250)}
+                className="rounded-lg border border-[#B6DCD1] bg-white px-3 py-1.5 font-semibold text-[#0F766E] transition hover:bg-[#ECFDF5]"
+              >
+                Show Next 250
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibleLimit(filteredData.length)}
+                className="rounded-lg bg-[#0F766E] px-3 py-1.5 font-semibold text-white transition hover:bg-[#0D9488]"
+              >
+                Show All ({filteredData.length})
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

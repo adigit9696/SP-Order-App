@@ -89,12 +89,12 @@ import {
   pendingDaysFor,
   recordManualSupplierOverride,
   repairDuplicateSupplierIds,
+  retirePendingEntriesBulk,
   saveAISettings,
   saveAutoSavedDraft,
   saveCarryForwardQueue,
   saveNotReceivedLog,
   saveOrderHistory,
-  savePendingMap,
   saveSupplierHistory,
   saveSuppliers,
   setCFStaleThresholdDaysStorage,
@@ -273,12 +273,15 @@ interface AppContextValue {
   openCarryForwardModal: (tab?: 'pending' | 'report') => void;
   closeCarryForwardModal: () => void;
   deleteCarryForwardEntry: (key: string) => void;
+  deleteCarryForwardEntriesBulk: (keys: string[]) => number;
   resetFrequencyLog: (mode: 'all' | 'older', cutoffStr?: string) => number;
   snapshotModalOpen: boolean;
   openSnapshotModal: () => void;
   closeSnapshotModal: () => void;
   jumpToHistoryTrigger: number;
   jumpToHistoryPanel: () => void;
+  jumpToOrderTableTrigger: number;
+  jumpToOrderTable: () => void;
 
   // Suppliers, Per-Row Picker, Purchase History Import & Page 4 Dispatch
   suppliers: Supplier[];
@@ -494,6 +497,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
   const [cfModalTab, setCfModalTab] = useState<'pending' | 'report'>('pending');
   const [snapshotModalOpen, setSnapshotModalOpen] = useState(false);
   const [jumpToHistoryTrigger, setJumpToHistoryTrigger] = useState(0);
+  const [jumpToOrderTableTrigger, setJumpToOrderTableTrigger] = useState(0);
   const cfStaleNoticeShownRef = useRef(false);
 
   // Suppliers & Page 4 Dispatch
@@ -712,7 +716,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
               });
             });
             if (changed) {
-              saveOrderHistory(local);
+              const savedHist = saveOrderHistory(local);
               const curCounter =
                 parseInt(
                   localStorage.getItem(STORAGE_KEYS.ORDER_COUNTER) || '0',
@@ -724,7 +728,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
                   String(maxOrderNoSeen)
                 );
               }
-              setHistoryMap({ ...local });
+              setHistoryMap({ ...savedHist });
               showToast('Order history dusre PC se sync hui');
             }
           } catch {
@@ -815,8 +819,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           (r) => r.orderNo !== found.rec.orderNo
         );
         if (!hist[found.dateKey].length) delete hist[found.dateKey];
-        saveOrderHistory(hist);
-        setHistoryMap({ ...hist });
+        const savedHist = saveOrderHistory(hist);
+        setHistoryMap({ ...savedHist });
         setHistViewingOrderNo((prev) => {
           if (prev === orderNo) {
             setHistViewingDate(null);
@@ -969,7 +973,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         });
         autoSaveHideTimerRef.current = window.setTimeout(() => {
           setAutoSaveBadge((prev) => ({ ...prev, visible: false }));
-        }, 2500);
+        }, 1500);
       }, 900);
     },
     [blankMode, fileName, histViewingDate, netBroadcastKey]
@@ -1437,8 +1441,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         count: checkedItems.length,
       };
       hist[dateKey].push(rec);
-      saveOrderHistory(hist);
-      setHistoryMap({ ...hist });
+      const savedHist = saveOrderHistory(hist);
+      setHistoryMap({ ...savedHist });
       netBroadcastKey(STORAGE_KEYS.ORDER_HISTORY);
       const updatedLog = appendActivityLog(
         `saved Order #${orderNo} for ${dateKey}`,
@@ -1502,6 +1506,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       setBlankMode(true);
       setHistViewingDate(dateKey);
       setHistViewingOrderNo(rec.orderNo);
+      setCurrentPage(3);
+      setJumpToOrderTableTrigger((v) => v + 1);
       showToast(`Loaded Order #${rec.orderNo} from ${dateKey}`);
     },
     [blankMode, data, fileName, items, showToast]
@@ -1561,6 +1567,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
       );
       setActivityLog(updatedLog);
       if (updatedLog[0]) netClientRef.current?.broadcastActivity(updatedLog[0]);
+      setCurrentPage(3);
+      setJumpToOrderTableTrigger((v) => v + 1);
       scheduleAutoSave(dup, fileName, true);
       showToast(
         `${rec.count} medicines copied from Order #${rec.orderNo} — ready to edit`
@@ -1614,8 +1622,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
             (r) => r.orderNo !== found.rec.orderNo
           );
           if (!hist[found.dateKey].length) delete hist[found.dateKey];
-          saveOrderHistory(hist);
-          setHistoryMap({ ...hist });
+          const savedHist = saveOrderHistory(hist);
+          setHistoryMap({ ...savedHist });
           netClientRef.current?.broadcastHistDelete(found.rec.orderNo);
           if (histViewingOrderNo === found.rec.orderNo) {
             setHistViewingDate(null);
@@ -1646,8 +1654,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           if (!hist[m.dateKey].length) delete hist[m.dateKey];
         }
       });
-      saveOrderHistory(hist);
-      setHistoryMap({ ...hist });
+      const savedHist = saveOrderHistory(hist);
+      setHistoryMap({ ...savedHist });
       matches.forEach((m) => {
         netClientRef.current?.broadcastHistDelete(m.rec.orderNo);
       });
@@ -1959,9 +1967,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
         confirmLabel: 'Permanently Remove',
         danger: true,
         onConfirm: () => {
-          const map = getPendingMap();
-          delete map[key];
-          savePendingMap(map);
+          retirePendingEntriesBulk([key]);
           bumpPendingVersion();
           netBroadcastKey(STORAGE_KEYS.PENDING_SINCE);
           setItems((prev) => {
@@ -1975,6 +1981,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
           setConfirmDialog(null);
         },
       });
+    },
+    [bumpPendingVersion, netBroadcastKey, scheduleAutoSave, showToast]
+  );
+
+  const deleteCarryForwardEntriesBulk = useCallback(
+    (keys: string[]): number => {
+      if (!keys.length) return 0;
+      const keySet = new Set(keys.map((k) => k.toUpperCase()));
+      const { removedCount } = retirePendingEntriesBulk([...keySet]);
+      bumpPendingVersion();
+      netBroadcastKey(STORAGE_KEYS.PENDING_SINCE);
+      setItems((prev) => {
+        const next = prev.filter(
+          (it) => !(it.carried && keySet.has(it.name.toUpperCase()))
+        );
+        scheduleAutoSave(next);
+        return next;
+      });
+      const finalCount = removedCount || keySet.size;
+      showToast(`Removed ${finalCount} medicine(s) from carry-forward`);
+      return finalCount;
     },
     [bumpPendingVersion, netBroadcastKey, scheduleAutoSave, showToast]
   );
@@ -2992,6 +3019,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     },
     closeCarryForwardModal: () => setCfModalOpen(false),
     deleteCarryForwardEntry,
+    deleteCarryForwardEntriesBulk,
     resetFrequencyLog,
     snapshotModalOpen,
     openSnapshotModal: () => setSnapshotModalOpen(true),
@@ -3000,6 +3028,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({
     jumpToHistoryPanel: () => {
       setSnapshotModalOpen(false);
       setJumpToHistoryTrigger((v) => v + 1);
+    },
+    jumpToOrderTableTrigger,
+    jumpToOrderTable: () => {
+      setJumpToOrderTableTrigger((v) => v + 1);
     },
     suppliers,
     supplierNamesMap,

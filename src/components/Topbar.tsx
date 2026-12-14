@@ -1,6 +1,15 @@
 import React from 'react';
-import { Lock, Menu, Wifi } from 'lucide-react';
+import {
+  Check,
+  Loader2,
+  Lock,
+  Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Wifi,
+} from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { useSidebar } from '../context/SidebarContext';
 import type { NetStatus, PageNumber } from '../types/pharmacy';
 
 const PAGE_TITLES: Record<PageNumber, { title: string; subtitle: string }> = {
@@ -58,8 +67,15 @@ const NET_BADGE_CONFIG: Record<
 };
 
 export const Topbar: React.FC = () => {
-  const { currentPage, setMobileNavOpen, lockApp, netStatus, openNetworkModal } =
-    useApp();
+  const {
+    currentPage,
+    setMobileNavOpen,
+    autoSaveBadge,
+    lockApp,
+    netStatus,
+    openNetworkModal,
+  } = useApp();
+  const { sidebarCollapsed, toggleSidebarCollapsed } = useSidebar();
   const meta = PAGE_TITLES[currentPage];
   const netUi = NET_BADGE_CONFIG[netStatus];
 
@@ -70,40 +86,73 @@ export const Topbar: React.FC = () => {
   });
 
   return (
-    <header className="no-print sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between border-b border-[#E2E8F0] bg-white px-4 sm:px-8">
+    <header className="no-print sticky top-0 z-20 flex h-16 shrink-0 items-center justify-between border-b border-[#B6DCD1] border-t-[3px] border-t-[#0F766E] bg-[#F4FBF8] px-4 transition-colors sm:px-7">
       <div className="flex items-center gap-3">
         <button
           type="button"
           onClick={() => setMobileNavOpen(true)}
           aria-label="Open navigation menu"
-          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] bg-white text-slate-700 hover:bg-slate-50 lg:hidden"
+          className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#B6DCD1] bg-white text-[#0F766E] shadow-sm hover:bg-[#ECFDF5] lg:hidden"
         >
           <Menu className="h-4 w-4" />
+        </button>
+
+        <button
+          type="button"
+          onClick={toggleSidebarCollapsed}
+          title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="hidden h-9 w-9 items-center justify-center rounded-lg border border-[#B6DCD1] bg-white text-[#0F766E] shadow-sm transition hover:bg-[#ECFDF5] active:scale-95 lg:inline-flex"
+        >
+          {sidebarCollapsed ? (
+            <PanelLeftOpen className="h-4 w-4" />
+          ) : (
+            <PanelLeftClose className="h-4 w-4" />
+          )}
         </button>
 
         <div>
           <h2 className="text-base font-bold leading-tight tracking-tight text-[#0F172A] sm:text-lg">
             {meta.title}
           </h2>
-          <p className="hidden text-xs text-[#64748B] sm:block">
+          <p className="hidden text-xs font-medium text-[#3B6B63] sm:block">
             {meta.subtitle}
           </p>
         </div>
       </div>
 
-      <div className="relative flex items-center gap-2 sm:gap-3">
+      <div className="relative flex items-center gap-2 sm:gap-2.5">
+        {currentPage === 3 && autoSaveBadge.visible && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`animate-fade-slide-in inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-semibold shadow-sm ${
+              autoSaveBadge.saving
+                ? 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'
+                : 'border-[#6EE7B7] bg-[#ECFDF5] text-[#0F766E]'
+            }`}
+          >
+            {autoSaveBadge.saving ? (
+              <Loader2 className="h-3 w-3 animate-spin" />
+            ) : (
+              <Check className="h-3 w-3" />
+            )}
+            <span className="font-mono tabular-nums">{autoSaveBadge.text}</span>
+          </div>
+        )}
+
         <button
           type="button"
           onClick={openNetworkModal}
           title="PC-to-PC Network Sync Settings"
-          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold transition ${netUi.pillClass}`}
+          className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold shadow-sm transition active:scale-[0.98] ${netUi.pillClass}`}
         >
           <span className={`h-2 w-2 rounded-full ${netUi.dotClass}`} />
           <Wifi className="hidden h-3.5 w-3.5 sm:inline" />
           <span>{netUi.label}</span>
         </button>
 
-        <span className="hidden rounded-full border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1 font-mono text-xs font-medium text-[#475569] tabular-nums md:inline-flex">
+        <span className="hidden rounded-full border border-[#B6DCD1] bg-white px-3 py-1 font-mono text-xs font-semibold text-[#0F766E] tabular-nums md:inline-flex">
           {todayFormatted}
         </span>
 
@@ -111,7 +160,7 @@ export const Topbar: React.FC = () => {
           type="button"
           onClick={lockApp}
           title="Lock terminal"
-          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-50 hover:text-[#0F766E]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-[#B6DCD1] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0F766E] shadow-sm transition hover:bg-[#ECFDF5] active:scale-[0.98]"
         >
           <Lock className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">Lock</span>

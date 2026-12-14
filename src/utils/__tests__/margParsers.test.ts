@@ -403,10 +403,21 @@ describe('Purchase Tracker Matching & Carry Forward', () => {
 
     it('migrates legacy single-object history per date into Order #N arrays cleanly', () => {
       installMemoryStorage();
+      const fmtKey = (d: Date) =>
+        `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+      const day2 = new Date();
+      const day1 = new Date(
+        day2.getFullYear(),
+        day2.getMonth(),
+        day2.getDate() - 1
+      );
+      const dk1 = fmtKey(day1);
+      const dk2 = fmtKey(day2);
+
       localStorage.setItem(
         STORAGE_KEYS.ORDER_HISTORY,
         JSON.stringify({
-          '01/12/2026': {
+          [dk1]: {
             items: [
               {
                 name: 'DOLO 650',
@@ -424,7 +435,7 @@ describe('Purchase Tracker Matching & Carry Forward', () => {
             total: 2,
             count: 1,
           },
-          '02/12/2026': {
+          [dk2]: {
             items: [],
             savedAt: '11:00 AM',
             fileName: 'day2.xlsx',
@@ -435,9 +446,9 @@ describe('Purchase Tracker Matching & Carry Forward', () => {
       );
 
       const migrated = getOrderHistory();
-      expect(Array.isArray(migrated['01/12/2026'])).toBe(true);
-      expect(migrated['01/12/2026'][0].orderNo).toBe(1);
-      expect(migrated['02/12/2026'][0].orderNo).toBe(2);
+      expect(Array.isArray(migrated[dk1])).toBe(true);
+      expect(migrated[dk1][0].orderNo).toBe(1);
+      expect(migrated[dk2][0].orderNo).toBe(2);
       expect(localStorage.getItem(STORAGE_KEYS.ORDER_COUNTER)).toBe('2');
     });
 

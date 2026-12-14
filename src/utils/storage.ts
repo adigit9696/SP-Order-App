@@ -30,6 +30,7 @@ export const STORAGE_KEYS = {
   SUPPLIER_HISTORY: 'sarita_supplier_purchase_history',
   MANUAL_SUPPLIER_OVERRIDE: 'sarita_manual_supplier_override',
   SUPPLIER_SEED_FLAG: 'sarita_supplier_seed_v1_applied',
+  SIDEBAR_COLLAPSED: 'sarita_sidebar_collapsed',
 } as const;
 
 export const BACKUP_KEYS: readonly string[] = [
@@ -52,8 +53,10 @@ export const BACKUP_KEYS: readonly string[] = [
 
 export const AI_MODEL_DEFAULT = 'gemini-3.6-flash';
 export const AUTH_TIMEOUT_MS = 8 * 3600 * 1000; // 8 hours
-export const PW_HASH =
-  '724d0235727419c0ee15d6c2f6f9b86043ca51f040206bde770304b43217f25b';
+export const HISTORY_RETENTION_DAYS = 7;
+export const PIN_HASH =
+  '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
+export const PW_HASH = PIN_HASH;
 
 function normKey(name: string): string {
   return String(name || '')
@@ -231,6 +234,25 @@ export function setStaffNameStorage(name: string): string {
   return clean;
 }
 
+export function getSidebarCollapsed(): boolean {
+  try {
+    return localStorage.getItem(STORAGE_KEYS.SIDEBAR_COLLAPSED) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function setSidebarCollapsedStorage(collapsed: boolean): void {
+  try {
+    localStorage.setItem(
+      STORAGE_KEYS.SIDEBAR_COLLAPSED,
+      collapsed ? '1' : '0'
+    );
+  } catch {
+    // ignore
+  }
+}
+
 export function getAutoSavedDraft(): OrderDraft | null {
   try {
     const raw = localStorage.getItem(STORAGE_KEYS.AUTOSAVE_DRAFT);
@@ -275,6 +297,49 @@ export function getNextOrderNumber(): number {
   return n;
 }
 
+/**
+ * Prunes OrderHistoryMap keys older than `retentionDays` calendar days
+ * relative to `referenceDate` (retaining today + previous `retentionDays - 1` days).
+ */
+export function pruneOldOrderHistory(
+  hist: OrderHistoryMap,
+  retentionDays = HISTORY_RETENTION_DAYS,
+  referenceDate = new Date()
+): { hist: OrderHistoryMap; prunedKeys: string[] } {
+  const refMidnight = new Date(
+    referenceDate.getFullYear(),
+    referenceDate.getMonth(),
+    referenceDate.getDate(),
+    0,
+    0,
+    0,
+    0
+  ).getTime();
+
+  const kept: OrderHistoryMap = {};
+  const prunedKeys: string[] = [];
+
+  Object.keys(hist).forEach((dk) => {
+    const parts = dk.split('/');
+    if (parts.length === 3) {
+      const dd = parseInt(parts[0], 10);
+      const mm = parseInt(parts[1], 10);
+      const yyyy = parseInt(parts[2], 10);
+      if (!isNaN(dd) && !isNaN(mm) && !isNaN(yyyy)) {
+        const entryTime = new Date(yyyy, mm - 1, dd, 0, 0, 0, 0).getTime();
+        const ageDays = Math.round((refMidnight - entryTime) / 86400000);
+        if (ageDays >= retentionDays) {
+          prunedKeys.push(dk);
+          return;
+        }
+      }
+    }
+    kept[dk] = hist[dk];
+  });
+
+  return { hist: kept, prunedKeys };
+}
+
 export function getOrderHistory(): OrderHistoryMap {
   let rawObj: Record<string, unknown>;
   try {
@@ -297,6 +362,8 @@ export function getOrderHistory(): OrderHistoryMap {
     }
   });
 
+  let resolvedHist: OrderHistoryMap;
+
   if (needsMigration) {
     const dateKeys = Object.keys(rawObj)
       .slice()
@@ -317,8 +384,8 @@ export function getOrderHistory(): OrderHistoryMap {
       });
       newHist[dk] = arr;
     });
+    resolvedHist = newHist;
     try {
-      localStorage.setItem(STORAGE_KEYS.ORDER_HISTORY, JSON.stringify(newHist));
       const existingCounter =
         parseInt(
           localStorage.getItem(STORAGE_KEYS.ORDER_COUNTER) || '0',
@@ -330,14 +397,34 @@ export function getOrderHistory(): OrderHistoryMap {
     } catch {
       // ignore
     }
-    return newHist;
+  } else {
+    resolvedHist = rawObj as OrderHistoryMap;
   }
 
-  return rawObj as OrderHistoryMap;
+  const { hist: pruned, prunedKeys } = pruneOldOrderHistory(
+    resolvedHist,
+    HISTORY_RETENTION_DAYS
+  );
+
+  if (needsMigration || prunedKeys.length > 0) {
+    try {
+      localStorage.setItem(STORAGE_KEYS.ORDER_HISTORY, JSON.stringify(pruned));
+    } catch {
+      // ignore
+    }
+  }
+
+  return pruned;
 }
 
-export function saveOrderHistory(hist: OrderHistoryMap): void {
-  localStorage.setItem(STORAGE_KEYS.ORDER_HISTORY, JSON.stringify(hist));
+export function saveOrderHistory(hist: OrderHistoryMap): OrderHistoryMap {
+  const { hist: pruned } = pruneOldOrderHistory(hist, HISTORY_RETENTION_DAYS);
+  try {
+    localStorage.setItem(STORAGE_KEYS.ORDER_HISTORY, JSON.stringify(pruned));
+  } catch {
+    // ignore
+  }
+  return pruned;
 }
 
 export function findHistRecordByOrderNo(orderNo: number | string): {
@@ -530,6 +617,26 @@ export function pendingDaysFor(name: string): number | null {
   if (!e) return null;
   const diffMs = Date.now() - new Date(e.since).getTime();
   return Math.floor(diffMs / 86400000);
+}
+
+/**
+ * Permanently removes multiple medicines from the Carry Forward pending queue.
+ */
+export function retirePendingEntriesBulk(keys: string[]): {
+  removedCount: number;
+  remainingKeys: string[];
+} {
+  const map = getPendingMap();
+  let removedCount = 0;
+  keys.forEach((k) => {
+    const norm = k.toUpperCase();
+    if (norm in map) {
+      delete map[norm];
+      removedCount += 1;
+    }
+  });
+  savePendingMap(map);
+  return { removedCount, remainingKeys: Object.keys(map) };
 }
 
 export function getCarryForwardQueue(): CarryForwardQueue | null {

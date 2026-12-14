@@ -105,7 +105,7 @@ const PAGINATE_AND_PRINT_SOURCE = `function paginateAndPrint(config) {
       var pageNum = i + 1;
       var brk = i < pages.length - 1 ? 'page-break-after:always;' : '';
       return '<div style="' + brk + '">' + html +
-        '<div style="margin-top:6px;padding-top:5px;border-top:1px solid #E2E8F0;display:flex;justify-content:space-between;font-size:9.5px;color:#64748B;">' +
+        '<div style="margin-top:6px;padding-top:5px;border-top:1px solid #CBD5E1;display:flex;justify-content:space-between;font-size:10px;font-weight:700;color:#0F172A;">' +
         '<span>' + (config.footerLeftText || '') + '</span><span>Page ' + pageNum + ' of ' + total + '</span>' +
         '</div></div>';
     }).join('');
@@ -176,14 +176,14 @@ function buildCompactLetterheadHTML(
   return (
     `<div id="pg-brand" style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;padding-bottom:8px;border-bottom:2px solid ${accentColor};">` +
     `<div style="display:flex;align-items:center;gap:10px;">` +
-    `<img src="${printLogoDataUrl}" alt="Sarita Pharmacy" style="width:40px;height:40px;border-radius:9999px;border:1px solid #E2E8F0;background:#FFFFFF;object-fit:contain;padding:2px;flex-shrink:0;" />` +
+    `<img src="${printLogoDataUrl}" alt="Sarita Pharmacy" style="width:40px;height:40px;border-radius:9999px;border:1.5px solid #0F172A;background:#FFFFFF;object-fit:contain;padding:2px;flex-shrink:0;" />` +
     `<div>` +
-    `<div style="font-size:9px;font-weight:700;letter-spacing:0.14em;color:${accentColor};text-transform:uppercase;margin-bottom:1px;">${escHtml(docSubtitle)}</div>` +
-    `<div style="font-size:18px;font-weight:700;color:${accentColor};line-height:1.15;">${escHtml(headingText)}</div>` +
-    `<div style="font-size:10.5px;color:#475569;margin-top:1px;">5/1/1 Madhokunj Katra, Prayagraj - 211002</div>` +
+    `<div style="font-size:9.5px;font-weight:700;letter-spacing:0.14em;color:${accentColor};text-transform:uppercase;margin-bottom:1px;">${escHtml(docSubtitle)}</div>` +
+    `<div style="font-size:18px;font-weight:800;color:${accentColor};line-height:1.15;">${escHtml(headingText)}</div>` +
+    `<div style="font-size:10.5px;font-weight:700;color:#0F172A;margin-top:1px;">5/1/1 Madhokunj Katra, Prayagraj - 211002</div>` +
     `</div>` +
     `</div>` +
-    `<div style="text-align:right;font-size:11px;color:#64748B;line-height:1.45;">` +
+    `<div style="text-align:right;font-size:11px;font-weight:700;color:#0F172A;line-height:1.45;">` +
     rightMetaLines.join('') +
     `</div>` +
     `</div>`
@@ -259,18 +259,18 @@ export function getOrderPrintHTML(
         : 'border-bottom:1px solid #E2E8F0;';
       const supplierName = it.supplier ? sMap[it.supplier] : '';
       const supplierLine = supplierName
-        ? `<div style="font-size:9px;color:#64748B;margin-top:1px;line-height:1.2;">Supplier: ${escHtml(supplierName)}</div>`
+        ? `<div style="font-size:9.5px;font-weight:700;color:#1E293B;margin-top:1.5px;line-height:1.2;">Supplier: ${escHtml(supplierName)}</div>`
         : '';
 
       return (
         `<tr style="${rowBorder}background:${bg};">` +
-        `<td style="padding:4.5px 6px;text-align:center;color:#94A3B8;font-size:10px;font-family:monospace;">${String(i + 1).padStart(2, '0')}</td>` +
-        `<td style="padding:4.5px 8px;font-size:11px;font-weight:600;color:#0F172A;line-height:1.25;">${escHtml(it.name)}${supplierLine}</td>` +
-        `<td style="padding:4.5px 6px;text-align:center;font-family:monospace;font-size:11px;color:#475569;">${escHtml(it.sold)}</td>` +
-        `<td style="padding:4.5px 6px;text-align:center;font-family:monospace;font-size:11px;color:#475569;">${escHtml(it.stock)}</td>` +
-        `<td style="padding:4.5px 6px;text-align:center;font-family:monospace;font-size:12.5px;font-weight:700;color:#0F766E;">${it.orderQty} <span style="font-size:9.5px;font-weight:400;color:#64748B;">strips</span></td>` +
+        `<td style="padding:4.5px 6px;text-align:center;color:#0F172A;font-size:10.5px;font-weight:700;font-family:monospace;">${String(i + 1).padStart(2, '0')}</td>` +
+        `<td style="padding:4.5px 8px;font-size:11.5px;font-weight:700;color:#0F172A;line-height:1.25;">${escHtml(it.name)}${supplierLine}</td>` +
+        `<td style="padding:4.5px 6px;text-align:center;font-family:monospace;font-size:11px;font-weight:700;color:#0F172A;">${escHtml(it.sold)}</td>` +
+        `<td style="padding:4.5px 6px;text-align:center;font-family:monospace;font-size:11px;font-weight:700;color:#0F172A;">${escHtml(it.stock)}</td>` +
+        `<td style="padding:4.5px 6px;text-align:center;font-family:monospace;font-size:12.5px;font-weight:700;color:#0F766E;">${it.orderQty} <span style="font-size:9.5px;font-weight:700;color:#0F172A;">strips</span></td>` +
         `<td style="padding:4.5px 6px;text-align:center;font-size:10.5px;font-weight:700;color:${pc};">${pl}</td>` +
-        `<td style="padding:4.5px 7px;font-size:10.5px;color:${isNotRec ? '#B91C1C' : '#475569'};font-weight:${isNotRec ? '600' : '400'};">${escHtml(it.notes)}</td>` +
+        `<td style="padding:4.5px 7px;font-size:10.5px;color:${isNotRec ? '#B91C1C' : '#0F172A'};font-weight:700;">${escHtml(it.notes)}</td>` +
         `</tr>`
       );
     })
@@ -289,7 +289,7 @@ export function getOrderPrintHTML(
   return (
     `<!DOCTYPE html><html><head><meta charset="UTF-8">` +
     `<title>Sarita-Pharmacy-Order-${dd}-${mm}-${yyyy}</title>` +
-    `<style>*{box-sizing:border-box;}body{font-family:Arial,sans-serif;margin:0 auto;padding:8px 0;color:#0F172A;width:194mm;}table{width:100%;border-collapse:collapse;}th{background:#0F766E;color:#fff;padding:6px 8px;font-size:9.5px;letter-spacing:0.04em;text-transform:uppercase;text-align:center;}th:nth-child(2),th:nth-child(7){text-align:left;}td{padding:4.5px 7px;vertical-align:middle;}@media print{@page{margin:8mm 8mm;size:A4;}body{width:100%;margin:0;padding:0;}thead{display:table-header-group;}tr{page-break-inside:avoid;}}</style>` +
+    `<style>*{box-sizing:border-box;}body{font-family:Arial,sans-serif;font-weight:700;margin:0 auto;padding:8px 0;color:#0F172A;width:194mm;}table{width:100%;border-collapse:collapse;}th{background:#0F766E;color:#fff;padding:6px 8px;font-size:9.5px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;text-align:center;}th:nth-child(2),th:nth-child(7){text-align:left;}td{padding:4.5px 7px;font-weight:700;color:#0F172A;vertical-align:middle;}@media print{@page{margin:8mm 8mm;size:A4;}body{width:100%;margin:0;padding:0;}thead{display:table-header-group;}tr{page-break-inside:avoid;}}</style>` +
     `</head><body>` +
     brandHeader +
     `<table class="pg-table"><thead><tr>` +
@@ -302,10 +302,10 @@ export function getOrderPrintHTML(
     `<th style="width:19%;text-align:left;">Notes</th>` +
     `</tr></thead><tbody>${rows}</tbody>` +
     `<tfoot><tr style="background:#F0FDFA;border-top:2px solid #0F766E;">` +
-    `<td colspan="4" style="padding:7px 10px;font-weight:700;font-size:11px;color:#0F766E;letter-spacing:0.04em;">TOTAL ORDER (STRIPS)</td>` +
-    `<td style="padding:7px;text-align:center;font-family:monospace;font-weight:700;font-size:14px;color:#0F766E;">${totalQ}</td>` +
+    `<td colspan="4" style="padding:7px 10px;font-weight:800;font-size:11px;color:#0F766E;letter-spacing:0.04em;">TOTAL ORDER (STRIPS)</td>` +
+    `<td style="padding:7px;text-align:center;font-family:monospace;font-weight:800;font-size:14px;color:#0F766E;">${totalQ}</td>` +
     `<td colspan="2"></td></tr></tfoot></table>` +
-    `<div id="pg-closing" style="margin-top:14px;padding-top:10px;border-top:1px solid #CBD5E1;display:flex;justify-content:space-between;font-size:10.5px;color:#64748B;">` +
+    `<div id="pg-closing" style="margin-top:14px;padding-top:10px;border-top:1.5px solid #94A3B8;display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#0F172A;">` +
     `<span>Sarita Pharmacy — Order Management</span>` +
     `<span>Hastaakshar / Signature: ___________________________</span></div>` +
     `<scr` +
@@ -346,9 +346,9 @@ export function getSupplierPrintHTML(
       const bg = i % 2 === 0 ? '#FFFFFF' : '#F8FAFC';
       return (
         `<tr style="border-bottom:1px solid #E2E8F0;background:${bg};">` +
-        `<td style="padding:5px 8px;text-align:center;color:#94A3B8;font-size:10.5px;font-family:monospace;">${String(i + 1).padStart(2, '0')}</td>` +
-        `<td style="padding:5px 10px;font-size:12px;font-weight:600;color:#0F172A;">${escHtml(it.name)}</td>` +
-        `<td style="padding:5px 8px;text-align:center;font-family:monospace;font-size:14px;font-weight:700;color:#0F766E;">${it.orderQty} <span style="font-size:10px;font-weight:400;color:#64748B;">strips</span></td>` +
+        `<td style="padding:5px 8px;text-align:center;color:#0F172A;font-size:10.5px;font-weight:700;font-family:monospace;">${String(i + 1).padStart(2, '0')}</td>` +
+        `<td style="padding:5px 10px;font-size:12px;font-weight:700;color:#0F172A;">${escHtml(it.name)}</td>` +
+        `<td style="padding:5px 8px;text-align:center;font-family:monospace;font-size:14px;font-weight:700;color:#0F766E;">${it.orderQty} <span style="font-size:10px;font-weight:700;color:#0F172A;">strips</span></td>` +
         `</tr>`
       );
     })
@@ -367,7 +367,7 @@ export function getSupplierPrintHTML(
   return (
     `<!DOCTYPE html><html><head><meta charset="UTF-8">` +
     `<title>Sarita-Pharmacy-Order-${escHtml(fnameSafe)}-${dd}-${mm}-${yyyy}</title>` +
-    `<style>*{box-sizing:border-box;}body{font-family:Arial,sans-serif;margin:0 auto;padding:8px 0;color:#0F172A;width:194mm;}table{width:100%;border-collapse:collapse;}th{background:#0F766E;color:#fff;padding:7px 10px;font-size:10.5px;text-align:center;text-transform:uppercase;letter-spacing:0.04em;}th:nth-child(2){text-align:left;}td{padding:5px 8px;vertical-align:middle;}@media print{@page{margin:8mm 8mm;size:A4;}body{width:100%;margin:0;padding:0;}thead{display:table-header-group;}tr{page-break-inside:avoid;}}</style>` +
+    `<style>*{box-sizing:border-box;}body{font-family:Arial,sans-serif;font-weight:700;margin:0 auto;padding:8px 0;color:#0F172A;width:194mm;}table{width:100%;border-collapse:collapse;}th{background:#0F766E;color:#fff;padding:7px 10px;font-size:10.5px;font-weight:800;text-align:center;text-transform:uppercase;letter-spacing:0.04em;}th:nth-child(2){text-align:left;}td{padding:5px 8px;font-weight:700;color:#0F172A;vertical-align:middle;}@media print{@page{margin:8mm 8mm;size:A4;}body{width:100%;margin:0;padding:0;}thead{display:table-header-group;}tr{page-break-inside:avoid;}}</style>` +
     `</head><body>` +
     brandHeader +
     `<table class="pg-table"><thead><tr>` +
@@ -376,10 +376,10 @@ export function getSupplierPrintHTML(
     `<th style="width:26%;">Order Qty (Strips)</th>` +
     `</tr></thead><tbody>${rows}</tbody>` +
     `<tfoot><tr style="background:#F0FDFA;border-top:2px solid #0F766E;">` +
-    `<td colspan="2" style="padding:8px 12px;font-weight:700;font-size:12px;color:#0F766E;">TOTAL ORDER (STRIPS)</td>` +
-    `<td style="padding:8px;text-align:center;font-family:monospace;font-weight:700;font-size:14px;color:#0F766E;">${totalQ}</td>` +
+    `<td colspan="2" style="padding:8px 12px;font-weight:800;font-size:12px;color:#0F766E;">TOTAL ORDER (STRIPS)</td>` +
+    `<td style="padding:8px;text-align:center;font-family:monospace;font-weight:800;font-size:14px;color:#0F766E;">${totalQ}</td>` +
     `</tr></tfoot></table>` +
-    `<div id="pg-closing" style="margin-top:14px;padding-top:10px;border-top:1px solid #CBD5E1;display:flex;justify-content:space-between;font-size:10.5px;color:#64748B;">` +
+    `<div id="pg-closing" style="margin-top:14px;padding-top:10px;border-top:1.5px solid #94A3B8;display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#0F172A;">` +
     `<span>Sarita Pharmacy — ${escHtml(supplier.name)}</span><span>Hastaakshar: ___________________________</span></div>` +
     `<scr` +
     `ipt>window.onload=function(){(${PAGINATE_AND_PRINT_SOURCE})(${JSON.stringify({ footerLeftText: `Sarita Pharmacy — ${supplier.name}`, autoPrint: true, marginTopMM: 8, marginBottomMM: 8 })});};</scr` +
@@ -404,7 +404,7 @@ export function buildSimpleListPrintHTML(
     columns
       .map(
         (c) =>
-          `<th style="text-align:left;padding:6px 8px;border-bottom:2px solid #0F766E;font-size:11px;color:#0F766E;text-transform:uppercase;">${escHtml(c)}</th>`
+          `<th style="text-align:left;padding:6px 8px;border-bottom:2px solid #0F766E;font-size:11px;font-weight:800;color:#0F766E;text-transform:uppercase;">${escHtml(c)}</th>`
       )
       .join('') +
     '</tr>';
@@ -415,7 +415,7 @@ export function buildSimpleListPrintHTML(
         r
           .map(
             (cell) =>
-              `<td style="padding:5px 8px;border-bottom:1px solid #E2E8F0;font-size:12px;color:#0F172A;">${escHtml(String(cell))}</td>`
+              `<td style="padding:5px 8px;border-bottom:1px solid #CBD5E1;font-size:12px;font-weight:700;color:#0F172A;">${escHtml(String(cell))}</td>`
           )
           .join('') +
         '</tr>'
@@ -424,12 +424,12 @@ export function buildSimpleListPrintHTML(
 
   return (
     `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${escHtml(title)}</title>` +
-    `<style>*{box-sizing:border-box;}body{font-family:Arial,Helvetica,sans-serif;margin:0 auto;padding:12px 0;width:190mm;color:#0F172A;} h1{font-size:18px;color:#0F766E;margin:0 0 2px;} .sub{font-size:11px;color:#64748B;margin-bottom:12px;} table{width:100%;border-collapse:collapse;} @media print{@page{margin:10mm;size:A4;}body{width:100%;padding:0;margin:0;}}</style>` +
+    `<style>*{box-sizing:border-box;}body{font-family:Arial,Helvetica,sans-serif;font-weight:700;margin:0 auto;padding:12px 0;width:190mm;color:#0F172A;} h1{font-size:18px;font-weight:800;color:#0F766E;margin:0 0 2px;} .sub{font-size:11px;font-weight:700;color:#0F172A;margin-bottom:12px;} table{width:100%;border-collapse:collapse;} @media print{@page{margin:10mm;size:A4;}body{width:100%;padding:0;margin:0;}}</style>` +
     `</head><body>` +
     `<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">` +
-    `<img src="${printLogoDataUrl}" alt="Sarita Pharmacy" style="width:34px;height:34px;border-radius:9999px;border:1px solid #E2E8F0;background:#fff;object-fit:contain;padding:2px;" />` +
+    `<img src="${printLogoDataUrl}" alt="Sarita Pharmacy" style="width:34px;height:34px;border-radius:9999px;border:1.5px solid #0F172A;background:#fff;object-fit:contain;padding:2px;" />` +
     `<div>` +
-    `<div style="font-size:9.5px;font-weight:700;letter-spacing:0.12em;color:#64748B;">SARITA PHARMACY · 5/1/1 MADHOKUNJ KATRA, PRAYAGRAJ</div>` +
+    `<div style="font-size:9.5px;font-weight:700;letter-spacing:0.12em;color:#0F172A;">SARITA PHARMACY · 5/1/1 MADHOKUNJ KATRA, PRAYAGRAJ</div>` +
     `<h1>${escHtml(title)}</h1>` +
     `</div>` +
     `</div>` +
@@ -495,13 +495,13 @@ export function getPurchasePrintHTML(
 
       return (
         `<tr style="border-bottom:1px solid #E2E8F0;background:${bg};">` +
-        `<td style="text-align:center;color:#94A3B8;font-size:10px;padding:4.5px 6px;font-family:monospace;">${String(i + 1).padStart(2, '0')}</td>` +
-        `<td style="padding:4.5px 8px;font-weight:500;font-size:11px;">${escHtml(r.name)}</td>` +
-        `<td style="text-align:center;font-family:monospace;padding:4.5px 6px;font-size:11px;">${escHtml(r.stock)}</td>` +
-        `<td style="text-align:center;font-family:monospace;padding:4.5px 6px;font-size:11px;">${r.ordQty}</td>` +
-        `<td style="text-align:center;font-family:monospace;padding:4.5px 6px;font-size:11px;">${r.recQty}</td>` +
-        `<td style="text-align:center;font-family:monospace;padding:4.5px 6px;font-size:11px;color:${dc};font-weight:600;">${dif}</td>` +
-        `<td style="text-align:center;padding:4.5px 6px;font-size:10.5px;font-weight:600;color:${pc};">${sl}</td>` +
+        `<td style="text-align:center;color:#0F172A;font-size:10px;font-weight:700;padding:4.5px 6px;font-family:monospace;">${String(i + 1).padStart(2, '0')}</td>` +
+        `<td style="padding:4.5px 8px;font-weight:700;font-size:11px;color:#0F172A;">${escHtml(r.name)}</td>` +
+        `<td style="text-align:center;font-family:monospace;padding:4.5px 6px;font-size:11px;font-weight:700;color:#0F172A;">${escHtml(r.stock)}</td>` +
+        `<td style="text-align:center;font-family:monospace;padding:4.5px 6px;font-size:11px;font-weight:700;color:#0F172A;">${r.ordQty}</td>` +
+        `<td style="text-align:center;font-family:monospace;padding:4.5px 6px;font-size:11px;font-weight:700;color:#0F172A;">${r.recQty}</td>` +
+        `<td style="text-align:center;font-family:monospace;padding:4.5px 6px;font-size:11px;color:${dc === '#64748B' ? '#0F172A' : dc};font-weight:700;">${dif}</td>` +
+        `<td style="text-align:center;padding:4.5px 6px;font-size:10.5px;font-weight:700;color:${pc};">${sl}</td>` +
         `</tr>`
       );
     })
@@ -511,9 +511,9 @@ export function getPurchasePrintHTML(
     .map(
       (p, i) =>
         `<tr style="border-bottom:1px solid #E2E8F0;background:${i % 2 === 0 ? '#FFFFFF' : '#EEF2FF'};">` +
-        `<td style="text-align:center;color:#94A3B8;font-size:10px;padding:4.5px 6px;font-family:monospace;">${String(i + 1).padStart(2, '0')}</td>` +
-        `<td style="padding:4.5px 8px;font-size:11px;">${escHtml(p.name)}</td>` +
-        `<td style="text-align:center;font-family:monospace;padding:4.5px 6px;font-size:11px;font-weight:600;color:#1D4ED8;">${Math.round(p.qty)}</td>` +
+        `<td style="text-align:center;color:#0F172A;font-size:10px;font-weight:700;padding:4.5px 6px;font-family:monospace;">${String(i + 1).padStart(2, '0')}</td>` +
+        `<td style="padding:4.5px 8px;font-size:11px;font-weight:700;color:#0F172A;">${escHtml(p.name)}</td>` +
+        `<td style="text-align:center;font-family:monospace;padding:4.5px 6px;font-size:11px;font-weight:700;color:#1D4ED8;">${Math.round(p.qty)}</td>` +
         `</tr>`
     )
     .join('');
@@ -524,7 +524,7 @@ export function getPurchasePrintHTML(
   const brandHeader = buildCompactLetterheadHTML(
     'Purchase Tracker Report',
     'SARITA PHARMACY',
-    '#0F172A',
+    '#0F766E',
     [
       `<div>${dateStr}${filterNote}</div>`,
       `<div>Rec: <b>${rec}</b> | Partial: <b>${part}</b> | Missing: <b style="color:#B91C1C;">${pend}</b> | Rev: <b>${rev}</b></div>`,
@@ -534,7 +534,7 @@ export function getPurchasePrintHTML(
   return (
     `<!DOCTYPE html><html><head><meta charset="UTF-8">` +
     `<title>Sarita-Pharmacy-Purchase-${now.getDate()}-${now.getMonth() + 1}-${now.getFullYear()}</title>` +
-    `<style>*{box-sizing:border-box;}body{font-family:Arial,sans-serif;margin:0 auto;padding:8px 0;color:#0F172A;width:194mm;}table{width:100%;border-collapse:collapse;margin-bottom:14px;}th{background:#0F172A;color:#fff;padding:6px 8px;font-size:9.5px;letter-spacing:0.04em;text-transform:uppercase;text-align:center;}th:nth-child(2){text-align:left;}td{padding:4.5px 7px;vertical-align:middle;}@media print{@page{margin:8mm 8mm;size:A4;}body{width:100%;margin:0;padding:0;}thead{display:table-header-group;}tr{page-break-inside:avoid;}}</style>` +
+    `<style>*{box-sizing:border-box;}body{font-family:Arial,sans-serif;font-weight:700;margin:0 auto;padding:8px 0;color:#0F172A;width:194mm;}table{width:100%;border-collapse:collapse;margin-bottom:14px;}th{background:#0F766E;color:#fff;padding:6px 8px;font-size:9.5px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;text-align:center;}th:nth-child(2){text-align:left;}td{padding:4.5px 7px;font-weight:700;color:#0F172A;vertical-align:middle;}@media print{@page{margin:8mm 8mm;size:A4;}body{width:100%;margin:0;padding:0;}thead{display:table-header-group;}tr{page-break-inside:avoid;}}</style>` +
     `</head><body>` +
     brandHeader +
     `<table class="pg-table"><thead><tr>` +
@@ -549,11 +549,77 @@ export function getPurchasePrintHTML(
         `<th style="width:5%">#</th><th style="width:65%;text-align:left;">Medicine Name</th><th style="width:30%">Received Qty</th>` +
         `</tr></thead><tbody>${extraRows}</tbody></table>`
       : '') +
-    `<div id="pg-closing" style="margin-top:14px;padding-top:10px;border-top:1px solid #CBD5E1;display:flex;justify-content:space-between;font-size:10.5px;color:#64748B;">` +
+    `<div id="pg-closing" style="margin-top:14px;padding-top:10px;border-top:1.5px solid #94A3B8;display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#0F172A;">` +
     `<span>Sarita Pharmacy — Purchase Tracker</span>` +
     `<span>Hastaakshar / Signature: ___________________________</span></div>` +
     `<scr` +
     `ipt>window.onload=function(){(${PAGINATE_AND_PRINT_SOURCE})(${JSON.stringify({ footerLeftText: 'Sarita Pharmacy — Purchase Tracker', autoPrint: true, marginTopMM: 8, marginBottomMM: 8 })});};</scr` +
+    `ipt></body></html>`
+  );
+}
+
+/**
+ * Generates a dedicated bold A4 printable sheet for Extra Items received
+ * outside the original order (Purchase Tracker Page).
+ */
+export function getExtraItemsPrintHTML(
+  extra: ExtraPurchaseItem[],
+  autoPrint = true
+): string | null {
+  if (!extra.length) return null;
+
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+  });
+  const totalUnits = extra.reduce((sum, p) => sum + Math.round(p.qty || 0), 0);
+  const dd = String(now.getDate()).padStart(2, '0');
+  const mm = String(now.getMonth() + 1).padStart(2, '0');
+  const yyyy = now.getFullYear();
+
+  const rows = extra
+    .map(
+      (p, i) =>
+        `<tr style="border-bottom:1px solid #CBD5E1;background:${i % 2 === 0 ? '#FFFFFF' : '#F8FAFC'};">` +
+        `<td style="text-align:center;color:#0F172A;font-size:10.5px;font-weight:700;padding:5px 8px;font-family:monospace;">${String(i + 1).padStart(2, '0')}</td>` +
+        `<td style="padding:5px 10px;font-size:12px;font-weight:700;color:#0F172A;">${escHtml(p.name)}</td>` +
+        `<td style="text-align:center;font-family:monospace;padding:5px 8px;font-size:13px;font-weight:700;color:#0F766E;">${Math.round(p.qty || 0)}</td>` +
+        `</tr>`
+    )
+    .join('');
+
+  const brandHeader = buildCompactLetterheadHTML(
+    'Extra Items Received (Not in Order)',
+    'SARITA PHARMACY',
+    '#0F766E',
+    [
+      `<div>Date: <b style="color:#0F172A;">${dateStr}</b></div>`,
+      `<div>Extra Items: <b style="color:#0F172A;">${extra.length}</b> &nbsp;|&nbsp; Total Units: <b style="color:#0F766E;">${totalUnits}</b></div>`,
+    ]
+  );
+
+  return (
+    `<!DOCTYPE html><html><head><meta charset="UTF-8">` +
+    `<title>Sarita-Pharmacy-Extra-Items-${dd}-${mm}-${yyyy}</title>` +
+    `<style>*{box-sizing:border-box;}body{font-family:Arial,sans-serif;font-weight:700;margin:0 auto;padding:8px 0;color:#0F172A;width:194mm;}table{width:100%;border-collapse:collapse;}th{background:#0F766E;color:#fff;padding:7px 10px;font-size:10px;font-weight:800;letter-spacing:0.04em;text-transform:uppercase;text-align:center;}th:nth-child(2){text-align:left;}td{padding:5px 8px;font-weight:700;color:#0F172A;vertical-align:middle;}@media print{@page{margin:8mm 8mm;size:A4;}body{width:100%;margin:0;padding:0;}thead{display:table-header-group;}tr{page-break-inside:avoid;}}</style>` +
+    `</head><body>` +
+    brandHeader +
+    `<table class="pg-table"><thead><tr>` +
+    `<th style="width:8%;">#</th>` +
+    `<th style="width:68%;text-align:left;">Medicine Name</th>` +
+    `<th style="width:24%;">Received Qty</th>` +
+    `</tr></thead><tbody>${rows}</tbody>` +
+    `<tfoot><tr style="background:#F0FDFA;border-top:2px solid #0F766E;">` +
+    `<td colspan="2" style="padding:8px 12px;font-weight:800;font-size:11.5px;color:#0F766E;letter-spacing:0.04em;">TOTAL EXTRA ITEMS (${extra.length})</td>` +
+    `<td style="padding:8px;text-align:center;font-family:monospace;font-weight:800;font-size:14px;color:#0F766E;">${totalUnits}</td>` +
+    `</tr></tfoot></table>` +
+    `<div id="pg-closing" style="margin-top:14px;padding-top:10px;border-top:1.5px solid #94A3B8;display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;color:#0F172A;">` +
+    `<span>Sarita Pharmacy — Purchase Extra Items</span>` +
+    `<span>Hastaakshar / Signature: ___________________________</span></div>` +
+    `<scr` +
+    `ipt>window.onload=function(){(${PAGINATE_AND_PRINT_SOURCE})(${JSON.stringify({ footerLeftText: 'Sarita Pharmacy — Extra Items Report', autoPrint: Boolean(autoPrint), marginTopMM: 8, marginBottomMM: 8 })});};</scr` +
     `ipt></body></html>`
   );
 }

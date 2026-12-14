@@ -4,7 +4,6 @@ import {
   ArrowUp,
   Check,
   FilePlus2,
-  Loader2,
   RotateCcw,
   Upload,
 } from 'lucide-react';
@@ -57,7 +56,7 @@ export const AutoSaveBanner: React.FC = () => {
 };
 
 export const FloatingOverlays: React.FC = () => {
-  const { autoSaveBadge, toastMessage, currentPage } = useApp();
+  const { toastMessage } = useApp();
   const [showBackTop, setShowBackTop] = useState(false);
 
   useEffect(() => {
@@ -68,24 +67,6 @@ export const FloatingOverlays: React.FC = () => {
 
   return (
     <>
-      {/* Auto-save indicator pill */}
-      {currentPage === 3 && autoSaveBadge.visible && (
-        <div
-          className={`no-print fixed bottom-6 left-4 z-40 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold shadow-elevated transition-all lg:left-[280px] ${
-            autoSaveBadge.saving
-              ? 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]'
-              : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#15803D]'
-          }`}
-        >
-          {autoSaveBadge.saving ? (
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-          ) : (
-            <Check className="h-3.5 w-3.5" />
-          )}
-          <span className="font-mono">{autoSaveBadge.text}</span>
-        </div>
-      )}
-
       {/* Back to top FAB */}
       <button
         type="button"
@@ -103,13 +84,13 @@ export const FloatingOverlays: React.FC = () => {
 
       {/* Toast notification */}
       <div
-        className={`no-print fixed bottom-6 right-20 z-50 flex max-w-sm items-center gap-2.5 rounded-xl border-l-4 border-[#14B8A6] bg-[#0F172A] px-4 py-2.5 text-[13px] font-medium text-white shadow-elevated transition-all duration-300 ${
+        className={`no-print fixed bottom-6 right-20 z-[80] flex max-w-sm items-center gap-2.5 rounded-xl border-l-4 border-[#14B8A6] bg-[#0B4F4A] px-4 py-2.5 text-[13px] font-medium text-white shadow-elevated transition-all duration-300 ${
           toastMessage
             ? 'translate-y-0 opacity-100'
             : 'pointer-events-none translate-y-8 opacity-0'
         }`}
       >
-        <Check className="h-4 w-4 shrink-0 text-[#14B8A6]" />
+        <Check className="h-4 w-4 shrink-0 text-[#5EEAD4]" />
         <span>{toastMessage}</span>
       </div>
     </>
@@ -256,12 +237,12 @@ export const ConfirmModal: React.FC = () => {
 
   return (
     <div
-      className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="no-print fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 p-4"
       onClick={(e) => {
         if (e.target === e.currentTarget) setConfirmDialog(null);
       }}
     >
-      <div className="animate-modal-in w-full max-w-sm rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-elevated">
+      <div className="animate-modal-in w-full max-w-sm rounded-2xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white p-6 shadow-elevated">
         <div className="flex items-start gap-3">
           <div
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${

@@ -3,6 +3,7 @@ import * as XLSX from 'xlsx';
 import type { OrderItem, PurchaseRow, Supplier } from '../../types/pharmacy';
 import {
   buildSimpleListPrintHTML,
+  getExtraItemsPrintHTML,
   getOrderPrintHTML,
   getPurchasePrintHTML,
   getSupplierPrintHTML,
@@ -47,6 +48,8 @@ describe('Print HTML Generation & Carry Forward Top Ordering', () => {
     expect(html!).toContain('Not Received');
     expect(html!).toContain('TOTAL ORDER (STRIPS)');
     expect(html!).toContain('>7<'); // 5 + 2 strips
+    expect(html!).toContain('font-weight:700');
+    expect(html!).not.toContain('Est. 2024');
     expect(html!).toContain('@page{margin:8mm 8mm;size:A4;}');
     expect(html!).toContain('width:194mm');
     expect(html!).toContain('data:image/png;base64,');
@@ -171,5 +174,34 @@ describe('Print HTML Generation & Carry Forward Top Ordering', () => {
     expect(html).toContain('Not-Received Frequency Report');
     expect(html).toContain('TELMA 40');
     expect(html).toContain('Total: 1');
+  });
+
+  it('generates dedicated bold Extra Items print HTML with totals', () => {
+    const extra = [
+      {
+        name: 'HANSAPLAST REGULAR (100PCS)',
+        normKey: 'HANSAPLAST REGULAR',
+        qty: 100,
+        paid: 100,
+        free: 0,
+        bills: ['B1'],
+      },
+      {
+        name: 'LIMCEE TAB',
+        normKey: 'LIMCEE TAB',
+        qty: 20,
+        paid: 20,
+        free: 0,
+        bills: ['B1'],
+      },
+    ];
+    const html = getExtraItemsPrintHTML(extra, true);
+    expect(html).not.toBeNull();
+    expect(html!).toContain('Extra Items Received (Not in Order)');
+    expect(html!).toContain('HANSAPLAST REGULAR (100PCS)');
+    expect(html!).toContain('TOTAL EXTRA ITEMS (2)');
+    expect(html!).toContain('>120<');
+    expect(html!).toContain('font-weight:700');
+    expect(getExtraItemsPrintHTML([], true)).toBeNull();
   });
 });

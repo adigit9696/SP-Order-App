@@ -1,5 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import {
+  AlertTriangle,
   Archive,
   Printer,
   RotateCcw,
@@ -29,6 +30,7 @@ export const CarryForwardModal: React.FC = () => {
     cfStaleThresholdDays,
     setCFStaleThresholdDays,
     deleteCarryForwardEntry,
+    deleteCarryForwardEntriesBulk,
     resetFrequencyLog,
     pendingVersion,
     showToast,
@@ -36,6 +38,11 @@ export const CarryForwardModal: React.FC = () => {
 
   const [pendingSearch, setPendingSearch] = useState('');
   const [freqSearch, setFreqSearch] = useState('');
+
+  // Multi-select bulk delete inside Carry Forward pending list
+  const [selectedCfKeys, setSelectedCfKeys] = useState<string[]>([]);
+  const [bulkConfirmOpen, setBulkConfirmOpen] = useState(false);
+  const [sureInput, setSureInput] = useState('');
 
   // Archive / Reset Frequency Log nested modal state
   const [freqArchiveOpen, setFreqArchiveOpen] = useState(false);
@@ -75,6 +82,32 @@ export const CarryForwardModal: React.FC = () => {
       (k) => log[k].lastDate && new Date(log[k].lastDate!) <= cutoff
     ).length;
   }, [freqCutoffDate, pendingVersion]);
+
+  const activeSelectedKeys = useMemo(() => {
+    const valid = new Set(pendingKeys);
+    return selectedCfKeys.filter((k) => valid.has(k));
+  }, [pendingKeys, selectedCfKeys]);
+
+  const selectedSet = useMemo(
+    () => new Set(activeSelectedKeys),
+    [activeSelectedKeys]
+  );
+
+  const allFilteredSelected =
+    pendingKeys.length > 0 && activeSelectedKeys.length === pendingKeys.length;
+
+  const toggleCfKey = (k: string) => {
+    setSelectedCfKeys((prev) =>
+      prev.includes(k) ? prev.filter((item) => item !== k) : [...prev, k]
+    );
+  };
+
+  const handleCloseModal = () => {
+    setSelectedCfKeys([]);
+    setBulkConfirmOpen(false);
+    setSureInput('');
+    closeCarryForwardModal();
+  };
 
   if (!cfModalOpen) return null;
 
@@ -151,10 +184,10 @@ export const CarryForwardModal: React.FC = () => {
       <div
         className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
         onClick={(e) => {
-          if (e.target === e.currentTarget) closeCarryForwardModal();
+          if (e.target === e.currentTarget) handleCloseModal();
         }}
       >
-        <div className="animate-modal-in w-full max-w-lg rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-elevated">
+        <div className="animate-modal-in w-full max-w-lg overflow-hidden rounded-2xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white p-6 shadow-elevated">
           <div className="flex items-start justify-between gap-3">
             <div>
               <h3 className="text-lg font-bold tracking-tight text-[#0F172A]">
@@ -166,7 +199,7 @@ export const CarryForwardModal: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={closeCarryForwardModal}
+              onClick={handleCloseModal}
               aria-label="Close modal"
               className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
             >
@@ -189,7 +222,12 @@ export const CarryForwardModal: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => setCfModalTab('report')}
+              onClick={() => {
+                setSelectedCfKeys([]);
+                setBulkConfirmOpen(false);
+                setSureInput('');
+                setCfModalTab('report');
+              }}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 cfModalTab === 'report'
                   ? 'bg-[#0F766E] text-white'
@@ -204,8 +242,8 @@ export const CarryForwardModal: React.FC = () => {
             <div className="mt-3 space-y-3">
               <p className="text-xs leading-relaxed text-[#475569]">
                 Ye medicines har naye Order Sheet mein automatically inject ho
-                jaati hain jab tak inki Purchase entry na ho jaaye. Yahan se
-                permanently retire kar sakte hain.
+                jaati hain jab tak inki Purchase entry na ho jaaye. Ek ya
+                multiple medicines select karke yahan se retire kar sakte hain.
               </p>
 
               <div className="flex flex-wrap items-center gap-2 text-xs text-[#64748B]">
@@ -229,9 +267,66 @@ export const CarryForwardModal: React.FC = () => {
                   value={pendingSearch}
                   onChange={(e) => setPendingSearch(e.target.value)}
                   placeholder="Medicine search karein..."
-                  className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-white pl-8 pr-3 text-xs text-[#0F172A] focus:border-[#0F766E] focus:outline-none"
+                  className="h-9 w-full rounded-lg border border-[#E2E8F0] bg-white pl-8 pr-8 text-xs text-[#0F172A] focus:border-[#0F766E] focus:outline-none"
                 />
+                {pendingSearch && (
+                  <button
+                    type="button"
+                    onClick={() => setPendingSearch('')}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate-400 hover:bg-slate-200 hover:text-slate-700"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
+
+              {/* Bulk Selection Toolbar */}
+              {pendingKeys.length > 0 && (
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#CBE7DF] bg-[#F4FBF8] px-3 py-2">
+                  <div className="flex items-center gap-2">
+                    <label className="inline-flex cursor-pointer select-none items-center gap-1.5 text-xs font-semibold text-[#0F172A]">
+                      <input
+                        type="checkbox"
+                        checked={allFilteredSelected}
+                        onChange={() =>
+                          setSelectedCfKeys(
+                            allFilteredSelected ? [] : [...pendingKeys]
+                          )
+                        }
+                        className="h-4 w-4 rounded border-slate-300 accent-[#0F766E]"
+                      />
+                      <span>Select All ({pendingKeys.length})</span>
+                    </label>
+                    {activeSelectedKeys.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCfKeys([])}
+                        className="text-[11px] font-semibold text-slate-500 underline hover:text-slate-800"
+                      >
+                        Clear
+                      </button>
+                    )}
+                  </div>
+
+                  <button
+                    type="button"
+                    disabled={activeSelectedKeys.length === 0}
+                    onClick={() => {
+                      setSureInput('');
+                      setBulkConfirmOpen(true);
+                    }}
+                    className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                      activeSelectedKeys.length > 0
+                        ? 'bg-[#B91C1C] text-white shadow-sm hover:bg-[#991B1B] active:scale-[0.98]'
+                        : 'cursor-not-allowed border border-[#E2E8F0] bg-white text-slate-400'
+                    }`}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    Delete Selected ({activeSelectedKeys.length})
+                  </button>
+                </div>
+              )}
 
               <div className="max-h-72 space-y-1.5 overflow-y-auto pr-1">
                 {pendingKeys.length ? (
@@ -241,36 +336,53 @@ export const CarryForwardModal: React.FC = () => {
                     const entry = getPendingEntry(k);
                     const isStale =
                       days !== null && days >= cfStaleThresholdDays;
+                    const checked = selectedSet.has(k);
                     return (
                       <div
                         key={k}
-                        className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 ${
-                          isStale
-                            ? 'border-rose-200 bg-rose-50/70'
-                            : 'border-[#E2E8F0] bg-[#F8FAFC]'
+                        className={`flex items-center justify-between gap-2 rounded-xl border px-3 py-2 transition-colors ${
+                          checked
+                            ? 'border-rose-300 bg-rose-50/90'
+                            : isStale
+                              ? 'border-rose-200 bg-rose-50/60'
+                              : 'border-[#E2E8F0] bg-[#F8FAFC]'
                         }`}
                       >
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <span className="truncate text-xs font-semibold text-[#0F172A]">
-                              {k}
-                            </span>
-                            {isStale && (
-                              <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
-                                Bahut Purana
+                        <div className="flex min-w-0 flex-1 items-center gap-2.5">
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() => toggleCfKey(k)}
+                            aria-label={`Select ${k} for deletion`}
+                            className="h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 accent-[#B91C1C]"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-1.5">
+                              <span className="truncate text-xs font-semibold text-[#0F172A]">
+                                {k}
                               </span>
-                            )}
-                          </div>
-                          <div className="mt-0.5 font-mono text-[11px] text-[#64748B] tabular-nums">
-                            Pending {daysTxt}
-                            {entry?.ordQty
-                              ? ` · Last Qty: ${entry.ordQty}`
-                              : ''}
+                              {isStale && (
+                                <span className="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-700">
+                                  Bahut Purana
+                                </span>
+                              )}
+                            </div>
+                            <div className="mt-0.5 font-mono text-[11px] text-[#64748B] tabular-nums">
+                              Pending {daysTxt}
+                              {entry?.ordQty
+                                ? ` · Last Qty: ${entry.ordQty}`
+                                : ''}
+                            </div>
                           </div>
                         </div>
                         <button
                           type="button"
-                          onClick={() => deleteCarryForwardEntry(k)}
+                          onClick={() => {
+                            setSelectedCfKeys((prev) =>
+                              prev.filter((item) => item !== k)
+                            );
+                            deleteCarryForwardEntry(k);
+                          }}
                           className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-rose-200 bg-white px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-50"
                         >
                           <Trash2 className="h-3 w-3" />
@@ -378,7 +490,7 @@ export const CarryForwardModal: React.FC = () => {
           <div className="mt-5 flex justify-end">
             <button
               type="button"
-              onClick={closeCarryForwardModal}
+              onClick={handleCloseModal}
               className="rounded-lg border border-[#E2E8F0] bg-white px-4 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
             >
               Band Karein
@@ -386,6 +498,120 @@ export const CarryForwardModal: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* Bulk Delete Confirmation Modal Requiring Typing Exact "Sure" */}
+      {bulkConfirmOpen && activeSelectedKeys.length > 0 && (
+        <div
+          className="no-print fixed inset-0 z-[70] flex items-center justify-center bg-slate-900/60 p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setBulkConfirmOpen(false);
+              setSureInput('');
+            }
+          }}
+        >
+          <div className="animate-modal-in w-full max-w-md overflow-hidden rounded-2xl border border-rose-200 border-t-[3px] border-t-[#B91C1C] bg-white p-6 shadow-elevated">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF1F2] text-[#B91C1C]">
+                <AlertTriangle className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-base font-bold text-[#0F172A]">
+                  Delete {activeSelectedKeys.length} Not-Received Medicine
+                  {activeSelectedKeys.length > 1 ? 's' : ''}?
+                </h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#64748B]">
+                  Ye sabhi selected medicines Carry-Forward queue se permanently
+                  hata di jayengi aur naye Order Sheet mein automatically nahi
+                  aayengi.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-3 flex flex-wrap gap-1.5 rounded-xl border border-rose-100 bg-rose-50/70 p-2.5">
+              {activeSelectedKeys.slice(0, 5).map((name) => (
+                <span
+                  key={name}
+                  className="rounded-md border border-rose-200 bg-white px-2 py-0.5 text-[11px] font-semibold text-[#9F1239]"
+                >
+                  {name}
+                </span>
+              ))}
+              {activeSelectedKeys.length > 5 && (
+                <span className="px-1.5 py-0.5 text-[11px] font-bold text-[#9F1239]">
+                  +{activeSelectedKeys.length - 5} more
+                </span>
+              )}
+            </div>
+
+            <div className="mt-4">
+              <label
+                htmlFor="cf-bulk-sure-input"
+                className="mb-1.5 block text-xs font-semibold text-[#0F172A]"
+              >
+                Confirm karne ke liye{' '}
+                <code className="rounded bg-rose-100 px-1.5 py-0.5 font-mono font-bold text-[#B91C1C]">
+                  Sure
+                </code>{' '}
+                type karein:
+              </label>
+              <input
+                id="cf-bulk-sure-input"
+                type="text"
+                autoFocus
+                value={sureInput}
+                onChange={(e) => setSureInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && sureInput.trim() === 'Sure') {
+                    deleteCarryForwardEntriesBulk(activeSelectedKeys);
+                    setSelectedCfKeys([]);
+                    setSureInput('');
+                    setBulkConfirmOpen(false);
+                  }
+                }}
+                placeholder="Type Sure"
+                className="w-full rounded-lg border border-[#CBD5E1] bg-white px-3 py-2 font-mono text-sm font-semibold text-[#0F172A] focus:border-[#B91C1C] focus:outline-none focus:ring-2 focus:ring-[#B91C1C]/20"
+              />
+              {sureInput.length > 0 && sureInput.trim() !== 'Sure' && (
+                <p className="mt-1 text-[11px] font-medium text-[#B91C1C]">
+                  Exact word <b>Sure</b> type karein (capital S).
+                </p>
+              )}
+            </div>
+
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setBulkConfirmOpen(false);
+                  setSureInput('');
+                }}
+                className="rounded-lg border border-[#E2E8F0] bg-white px-3.5 py-2 text-xs font-semibold text-slate-600 transition hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={sureInput.trim() !== 'Sure'}
+                onClick={() => {
+                  deleteCarryForwardEntriesBulk(activeSelectedKeys);
+                  setSelectedCfKeys([]);
+                  setSureInput('');
+                  setBulkConfirmOpen(false);
+                }}
+                className={`inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition ${
+                  sureInput.trim() === 'Sure'
+                    ? 'bg-[#B91C1C] shadow-sm hover:bg-[#991B1B] active:scale-[0.98]'
+                    : 'cursor-not-allowed bg-rose-300'
+                }`}
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+                Delete Selected ({activeSelectedKeys.length})
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Archive / Reset Frequency Data Submodal */}
       {freqArchiveOpen && (

@@ -1,17 +1,16 @@
 import React, { useRef, useState } from 'react';
-import * as XLSX from 'xlsx';
-import { FileSpreadsheet, Info, Upload } from 'lucide-react';
+import { ArrowRight, FileSpreadsheet, Info, Upload } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { extractData, parseCSV } from '../utils/margParsers';
 
 export const FileUploadPage: React.FC = () => {
-  const { loadStockData, showToast } = useApp();
+  const { loadStockData, items, fileName, goPage, showToast } = useApp();
   const [dragging, setDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFile = (file: File) => {
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = async (e) => {
       const result = e.target?.result;
       if (!result) return;
 
@@ -20,6 +19,7 @@ export const FileUploadPage: React.FC = () => {
         if (file.name.toLowerCase().endsWith('.csv')) {
           rows = parseCSV(String(result));
         } else {
+          const XLSX = await import('xlsx');
           const wb = XLSX.read(result, { type: 'binary' });
           const ws = wb.Sheets[wb.SheetNames[0]];
           rows = XLSX.utils.sheet_to_json(ws, { defval: '', header: 1 });
@@ -73,7 +73,26 @@ export const FileUploadPage: React.FC = () => {
       </div>
 
       {/* Drop Zone Card */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-card sm:p-8">
+      <div className="overflow-hidden rounded-2xl border border-[#CBE7DF] border-t-[3px] border-t-[#0F766E] bg-white p-6 shadow-card sm:p-8">
+        {items.length > 0 && (
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B6DCD1] bg-[#F4FBF8] px-4 py-2.5 text-xs">
+            <span className="font-medium text-[#0F172A]">
+              Active session:{' '}
+              <b className="text-[#0F766E]">
+                {fileName || 'Manual Order'}
+              </b>{' '}
+              · <span className="font-mono">{items.length}</span> items loaded
+            </span>
+            <button
+              type="button"
+              onClick={() => goPage(3)}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#0F766E] px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-[#0D9488] active:scale-[0.98]"
+            >
+              Go to Order Sheet
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        )}
         <div
           onClick={() => inputRef.current?.click()}
           onDragOver={(e) => {
